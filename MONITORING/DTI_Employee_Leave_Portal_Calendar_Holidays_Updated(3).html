@@ -1,0 +1,3950 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTI Employee Leave Portal</title>
+
+<style>
+:root{
+--blue:#0056A6;--dark-blue:#003B70;--light-blue:#EAF3FC;
+--background:#F4F8FD;--white:#fff;--text:#26384D;
+--muted:#758397;--border:#DFE8F1;--green:#238653;
+--orange:#B98020;--red:#C74747;
+--panel:#fff;--input-bg:#fff;--table-head:#EAF3FC;
+--soft-bg:#F7FAFE;--line:#EDF1F5;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--background);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+/* SIDEBAR */
+.sidebar{
+width:245px;height:100vh;position:fixed;
+background:var(--dark-blue);color:white;
+padding:25px 15px;overflow-y:auto
+}
+.logo{padding:5px 12px 30px}
+.logo h2{font-size:25px;margin-bottom:5px}
+.logo p{color:#C5D8ED;font-size:12px}
+.menu-label{
+color:#A9C4DF;font-size:11px;margin:17px 12px 10px;
+text-transform:uppercase
+}
+.nav-item{
+display:block;width:100%;padding:13px;margin-bottom:5px;
+border:0;border-radius:7px;background:transparent;
+color:#DCEAFA;text-align:left;font-size:13px
+}
+.nav-item:hover,.nav-item.active{background:var(--blue);color:white}
+
+/* MAIN LAYOUT */
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+height:72px;padding:0 30px;background:var(--panel);
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+position:sticky;top:0;z-index:20
+}
+.topbar h3{color:var(--dark-blue);font-size:18px}
+.topbar-right{display:flex;align-items:center;gap:20px}
+.user{display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{
+height:37px;width:37px;display:grid;place-items:center;
+border-radius:50%;background:var(--light-blue);
+color:var(--blue);font-weight:bold
+}
+
+/* NOTIFICATIONS */
+.notification-wrap{position:relative}
+.notification-button{
+position:relative;width:38px;height:38px;
+border:1px solid var(--border);border-radius:50%;
+background:var(--panel);color:var(--dark-blue);
+font-size:19px;display:grid;place-items:center
+}
+.notification-count{
+position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;
+padding:0 4px;border-radius:20px;background:var(--red);
+color:white;font-size:10px;font-weight:bold;display:grid;place-items:center
+}
+.notification-panel{
+display:none;position:absolute;right:0;top:48px;width:380px;
+max-height:480px;overflow-y:auto;background:var(--panel);
+border:1px solid var(--border);border-radius:9px;
+box-shadow:0 8px 25px rgba(0,0,0,.12);z-index:50
+}
+.notification-panel.show{display:block}
+.notification-heading{
+padding:15px;border-bottom:1px solid var(--border);
+display:flex;justify-content:space-between;align-items:center
+}
+.notification-heading h4{font-size:13px;color:var(--dark-blue)}
+.notification-heading button{
+border:0;background:transparent;color:var(--blue);font-size:11px
+}
+.notification-item{padding:13px 15px;border-bottom:1px solid var(--line);cursor:pointer}
+.notification-item:hover{background:var(--soft-bg)}
+.notification-item.unread{background:var(--light-blue)}
+.notification-item strong{font-size:12px;color:var(--dark-blue)}
+.notification-item p{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.notification-item small{display:block;font-size:10px;color:#9AA6B5;margin-top:6px}
+.notification-empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.notification-file{
+display:flex;align-items:center;gap:10px;width:100%;
+margin-top:10px;padding:8px;border:1px solid #C5D7EA;border-radius:8px;
+background:#F4F8FD;color:var(--dark-blue);text-align:left
+}
+.notification-file:hover{background:#E7F1FB}
+.notification-file-mark{
+flex:0 0 auto;width:42px;height:42px;border-radius:6px;
+background:#003B70;color:#fff;font-size:9px;font-weight:bold;
+display:grid;place-items:center;letter-spacing:.04em
+}
+.notification-file b{display:block;font-size:12px}
+.notification-file small{display:block;margin-top:2px;color:#5E7388;font-size:10px}
+
+/* CONTENT */
+.content{padding:28px}
+.page{display:none}
+.page.active{display:block}
+.heading{margin-bottom:23px}
+.heading h2{font-size:23px;color:var(--dark-blue);margin-bottom:7px}
+.heading p{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-bottom:23px}
+.card,.panel{
+background:var(--panel);border:1px solid var(--border);
+border-radius:10px;padding:21px;
+box-shadow:0 2px 7px rgba(0,59,112,.03)
+}
+.card p{font-size:12px;color:var(--muted);margin-bottom:12px}
+.card h2{color:var(--blue);font-size:27px}
+.card small{color:var(--muted);font-size:11px}
+.panel{margin-bottom:22px}
+.panel h3{color:var(--dark-blue);font-size:15px;margin-bottom:17px}
+.panel-header{
+display:flex;justify-content:space-between;
+align-items:center;gap:10px;margin-bottom:17px
+}
+
+/* BUTTONS */
+.btn{
+background:var(--blue);color:white;border:0;
+border-radius:6px;padding:10px 16px;font-size:12px
+}
+.btn:hover{background:var(--dark-blue)}
+.btn-light{background:var(--light-blue);color:var(--blue)}
+.btn-danger{background:#FDEAEA;color:var(--red)}
+.btn-small{padding:7px 10px;font-size:11px}
+
+/* TABLES */
+.table-wrapper{overflow-x:auto}\n
+.application-action-icons{display:flex;justify-content:center;align-items:center;gap:10px;min-width:76px}
+.icon-action{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--dark-blue);
+ cursor:pointer;transition:background .15s ease,transform .15s ease}
+.icon-action:hover{background:var(--soft-blue);transform:translateY(-1px)}
+.icon-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#applications #applicationTable td,#applications table thead th{text-align:center;vertical-align:middle}
+#applications #applicationTable td:last-child{width:100px}
+
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:12px}
+th{background:var(--table-head);color:var(--dark-blue);padding:13px;text-align:left}
+td{padding:14px 13px;border-bottom:1px solid var(--line)}
+.status{
+display:inline-block;padding:5px 9px;border-radius:20px;
+font-size:10px;font-weight:bold
+}
+.status.Pending{background:#FFF4D9;color:var(--orange)}
+.status.Approved{background:#E5F6EC;color:var(--green)}
+.status.Rejected{background:#FDEAEA;color:var(--red)}
+
+/* FORMS */
+.form-section{border:1px solid var(--border);border-radius:8px;margin-bottom:18px;overflow:hidden}
+.form-section-title{
+padding:13px 16px;background:var(--light-blue);
+color:var(--dark-blue);font-size:13px;font-weight:bold;
+border-bottom:1px solid var(--border)
+}
+.form-section-body{padding:19px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.form-group label{font-size:12px;color:#56677C;font-weight:600}
+input,select,textarea{
+width:100%;padding:11px;border:1px solid var(--border);
+border-radius:6px;background:var(--input-bg);
+color:var(--text);font-size:12px;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input[readonly]{background:var(--soft-bg)}
+textarea{resize:vertical;min-height:75px}
+.leave-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.leave-option{
+display:flex;align-items:flex-start;gap:9px;
+font-size:12px;line-height:1.5;cursor:pointer
+}
+.leave-option input{width:auto;margin-top:2px;accent-color:var(--blue)}
+.sub-options{
+background:var(--soft-bg);border:1px solid var(--border);
+padding:15px;border-radius:7px;margin-top:14px
+}
+.sub-options h4{color:var(--dark-blue);font-size:12px;margin-bottom:12px}
+.sub-options .leave-option{margin-bottom:10px}
+.hidden{display:none!important}
+.note{
+background:var(--light-blue);color:var(--dark-blue);
+padding:13px;border-radius:7px;font-size:11px;
+line-height:1.6;margin-bottom:17px
+}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.balance-row{
+display:flex;justify-content:space-between;padding:13px 0;
+border-bottom:1px solid var(--border);font-size:13px
+}
+.balance-row:last-child{border-bottom:none}
+.balance-row strong{color:var(--blue)}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+
+/* CALENDAR */
+.calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.calendar-toolbar h3{margin:0;color:var(--dark-blue);font-size:17px}
+.calendar-controls{display:flex;gap:7px}
+.calendar-controls button{border:1px solid var(--border);background:var(--panel);color:var(--dark-blue);border-radius:6px;padding:7px 12px;font-size:12px}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(250px,.9fr);gap:18px;align-items:start}
+.calendar-main{min-width:0}
+.calendar-legend{display:flex;gap:12px 18px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;color:var(--muted)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{height:10px;width:10px;border-radius:3px;flex:0 0 10px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.calendar-weekday{padding:11px 5px;text-align:center;background:var(--light-blue);color:var(--dark-blue);font-size:11px;font-weight:bold;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.calendar-day{min-height:112px;min-width:0;padding:7px 5px;background:var(--panel);transition:background .18s ease,border-color .18s ease;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;cursor:pointer;overflow:hidden}
+.calendar-day:hover{background:var(--soft-bg);border-color:var(--blue)}
+.calendar-day.selected{
+  background:var(--light-blue);
+  border:2.5px solid var(--blue);
+  border-radius:8px;
+  position:relative
+}
+.calendar-day.selected::after{
+  content:"";
+  position:absolute;inset:0;border-radius:6px;
+  border:2px solid var(--blue);pointer-events:none;box-sizing:border-box
+}
+.calendar-day.other-month{background:var(--soft-bg);color:#B4BFCC}
+.calendar-day.has-holiday{background:#fffaf0}
+body.dark-mode .calendar-day.has-holiday{background:#382f22}
+.day-number{font-size:12px;font-weight:bold;display:block;margin-bottom:4px}
+.calendar-holiday-label{display:block;padding:3px 4px;margin:3px 0;border-radius:4px;background:#fff0c9;color:#80530a;font-size:9px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+body.dark-mode .calendar-holiday-label{background:#594522;color:#ffdfa0}
+.calendar-leave-event{display:block;padding:4px;margin:3px 0;border-radius:4px;background:var(--light-blue);color:var(--blue);font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+.calendar-leave-event strong{display:block;font-size:9px;margin-bottom:2px}
+.calendar-leave-event small{display:block;font-size:8px;color:inherit;opacity:.9}
+.calendar-details{margin-top:17px;padding:15px;border:1px solid var(--border);border-radius:7px;background:var(--panel)}
+.calendar-details h4{font-size:13px;color:var(--dark-blue);margin-bottom:10px}
+.calendar-details p{font-size:11px;color:var(--muted);line-height:1.6}
+.schedule-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.55}
+.schedule-item:last-child{border-bottom:0}
+.schedule-item strong{color:var(--dark-blue)}
+.schedule-reason{display:block;color:var(--muted);margin-top:3px}
+.holiday-panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:17px;min-width:0}
+.holiday-panel h3{font-size:15px;color:var(--dark-blue);margin-bottom:5px}
+.holiday-panel-intro{font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.holiday-list{display:flex;flex-direction:column;gap:0;max-height:690px;overflow-y:auto}
+.holiday-list-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:flex-start}
+.holiday-list-item:last-child{border-bottom:0}
+.holiday-date{flex:0 0 48px;padding:6px 4px;border-radius:6px;background:var(--soft-bg);color:var(--dark-blue);text-align:center;font-size:10px;font-weight:bold;line-height:1.35}
+.holiday-copy{min-width:0}
+.holiday-copy strong{display:block;font-size:11px;color:var(--text);line-height:1.4}
+.holiday-copy small{display:block;font-size:9px;color:var(--muted);margin-top:3px;line-height:1.4}
+.holiday-empty{font-size:11px;color:var(--muted);line-height:1.6;padding:10px 0}
+.calendar-holiday-note{margin-top:12px;padding:10px;border-radius:7px;background:var(--soft-bg);color:var(--muted);font-size:10px;line-height:1.5}
+body.dark-mode .calendar-weekday{background:var(--light-blue);color:#DCEBFA}
+body.dark-mode .calendar-controls button{background:var(--panel);color:var(--text);border-color:var(--border)}
+@media(max-width:1050px){.calendar-layout{grid-template-columns:minmax(0,1.6fr) minmax(220px,.9fr)}}
+@media(max-width:850px){.calendar-layout{grid-template-columns:1fr}.holiday-list{max-height:360px}}
+@media(max-width:600px){.calendar-day{min-height:78px;padding:5px 3px}.calendar-weekday{padding:8px 2px;font-size:9px}.calendar-holiday-label{font-size:8px;padding:2px}.calendar-leave-event{font-size:8px;padding:3px}.calendar-leave-event strong{font-size:8px}.calendar-leave-event small{font-size:7px}.calendar-toolbar{align-items:flex-start;flex-direction:column}}
+/* ==========================================
+   SETTINGS DESIGN (matches Admin Dashboard format)
+========================================== */
+.settings-intro{
+    color:var(--muted);font-size:13px;line-height:1.6;margin-top:5px
+}
+.settings-layout{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;margin-bottom:20px
+}
+.settings-card{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:20px 15px;text-align:left;
+    box-shadow:0 2px 7px rgba(0,59,112,.03);color:var(--text);
+    transition:.2s;min-height:125px;cursor:pointer
+}
+.settings-card:hover{
+    transform:translateY(-3px);border-color:var(--blue);
+    box-shadow:0 6px 16px rgba(0,59,112,.12)
+}
+.settings-card.active{
+    border:2px solid var(--blue);background:var(--light-blue);
+    padding:19px 14px;color:var(--blue);font-weight:bold
+}
+.settings-card .setting-icon{
+    width:40px;height:40px;border-radius:11px;
+    display:grid;place-items:center;background:var(--light-blue);
+    color:var(--blue);font-size:20px;margin-bottom:13px
+}
+.settings-card strong{display:block;color:var(--dark-blue);font-size:14px;margin-bottom:5px}
+.settings-card small{color:var(--muted);font-size:11px;line-height:1.4;display:block}
+.settings-card.active strong{color:var(--blue)}
+.settings-card.active small{color:var(--blue)}
+.settings-panel{
+    display:none;background:var(--panel);border:1px solid var(--border);
+    border-radius:13px;padding:25px;box-shadow:0 2px 8px rgba(0,59,112,.08);
+    animation:panelIn .2s ease
+}
+.settings-panel.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.settings-panel-header{
+    display:flex;align-items:center;gap:13px;
+    padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:20px
+}
+.settings-panel-icon{
+    width:45px;height:45px;flex-shrink:0;border-radius:12px;
+    display:grid;place-items:center;background:var(--light-blue);
+    color:var(--blue);font-size:22px
+}
+.settings-panel-header h3{color:var(--dark-blue);font-size:17px;margin-bottom:5px}
+.settings-panel-header p{color:var(--muted);font-size:12px;line-height:1.5}
+.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px}
+.radio-card{
+    position:relative;min-height:104px;border:1.5px solid var(--border);border-radius:14px;
+    padding:18px 46px 18px 18px;display:flex;align-items:center;gap:14px;
+    cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
+    background:var(--panel);color:var(--text);box-shadow:0 2px 7px rgba(0,59,112,.03)
+}
+.radio-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,59,112,.12)}
+.radio-card.selected{border:2px solid var(--blue);padding:17.5px 45px 17.5px 17px;background:var(--light-blue)}
+.radio-card input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.theme-symbol{font-size:20px;width:24px;text-align:center}
+.theme-symbol.light-symbol{color:var(--orange)}
+.theme-symbol.dark-symbol{color:var(--muted)}
+.theme-copy{flex:1;min-width:0}
+.theme-copy strong{display:block;color:var(--dark-blue);font-size:13px;margin-bottom:2px}
+.theme-copy small{color:var(--muted);font-size:11px;line-height:1.4}
+.theme-check{color:var(--blue);font-weight:bold;font-size:16px;opacity:0}
+.radio-card.selected .theme-check{opacity:1}
+.settings-status{color:var(--muted);font-size:12px;line-height:1.5}
+.display-control{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.font-size-labels{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.font-size-value{color:var(--blue);font-weight:bold;font-size:12px}
+.font-range{width:100%;height:6px;accent-color:var(--blue);cursor:pointer;background:var(--border);border:none;border-radius:3px;padding:0}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.font-preview-box{
+    border:1px solid var(--border);border-radius:8px;background:var(--soft-bg);
+    padding:18px;color:var(--text)
+}
+.font-preview-box small{display:block;color:var(--muted);font-size:10px;margin-bottom:9px}
+.font-preview-box p{color:var(--text);line-height:1.6;margin:0}
+.help-item{
+ padding:16px 0;border-bottom:1px solid var(--border)
+}
+.help-item:last-child{border-bottom:0}
+.help-item h4{
+ font-size:13px;color:var(--dark-blue);margin-bottom:7px
+}
+.help-item p{
+ font-size:11px;color:var(--muted);line-height:1.7
+}
+.settings-option{
+ padding:18px 0;border-bottom:1px solid var(--border)
+}
+.settings-option:last-child{border-bottom:0}
+.settings-option h4{
+ font-size:13px;color:var(--dark-blue);margin-bottom:7px
+}
+.settings-option p{
+ font-size:11px;color:var(--muted);line-height:1.6
+}
+.about-logo{
+ width:65px;height:65px;border-radius:12px;background:var(--dark-blue);
+ color:white;display:grid;place-items:center;font-size:25px;font-weight:bold;
+ margin-bottom:18px
+}
+.about-details{
+ margin-top:18px;border:1px solid var(--border);border-radius:8px;overflow:hidden
+}
+.about-row{
+ display:flex;justify-content:space-between;gap:15px;padding:13px 15px;
+ border-bottom:1px solid var(--border);font-size:11px
+}
+.about-row:last-child{border-bottom:0}
+.about-row span:first-child{color:var(--muted)}
+.about-row strong{color:var(--dark-blue);text-align:right}
+
+/* DARK MODE */
+body.dark-mode{
+--background:#111C29;
+--white:#1B2A3B;
+--panel:#1B2A3B;
+--text:#E4ECF5;
+--muted:#A6B5C7;
+--border:#34465B;
+--light-blue:#263D56;
+--table-head:#263D56;
+--input-bg:#24364A;
+--soft-bg:#223449;
+--line:#34465B;
+}
+body.dark-mode .topbar h3,
+body.dark-mode .heading h2,
+body.dark-mode .panel h3,
+body.dark-mode .settings-content h3,
+body.dark-mode .settings-option h4,
+body.dark-mode .help-item h4,
+body.dark-mode .calendar-toolbar h3,
+body.dark-mode .calendar-details h4,
+body.dark-mode .calendar-summary-card strong,
+body.dark-mode .about-row strong,
+body.dark-mode .notification-heading h4,
+body.dark-mode .notification-item strong{
+color:#DCEBFA
+}
+body.dark-mode .topbar,
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode .settings-menu,
+body.dark-mode .settings-content,
+body.dark-mode .notification-panel,
+body.dark-mode .calendar-day,
+body.dark-mode .calendar-summary-card,
+body.dark-mode .calendar-details{
+background:var(--panel)
+}
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea{
+background:var(--input-bg);
+color:var(--text);
+border-color:var(--border)
+}
+body.dark-mode input[readonly]{background:var(--soft-bg)}
+body.dark-mode .calendar-weekday,
+body.dark-mode .form-section-title{
+background:var(--light-blue);
+color:#DCEBFA
+}
+body.dark-mode .sub-options,
+body.dark-mode .font-preview{
+background:var(--soft-bg)
+}
+body.dark-mode .calendar-day.other-month{background:#182636}
+body.dark-mode .calendar-day.occupied{background:#392B32}
+body.dark-mode .notification-item.unread{background:#263D56}
+body.dark-mode .notification-item:hover{background:#263D56}
+body.dark-mode .calendar-controls button,
+body.dark-mode .notification-button{
+background:var(--panel);
+color:var(--text);
+border-color:var(--border)
+}
+body.dark-mode .btn-light{
+background:#263D56;
+color:#B9D9FA
+}
+body.dark-mode .theme-button.active{
+background:#263D56;
+color:#B9D9FA
+}
+body.dark-mode .calendar-day:hover{background:#263D56}
+body.dark-mode .calendar-day.available{border-top-color:#36A66D}
+body.dark-mode .calendar-day.has-leave{border-top-color:#4A9BE6}
+body.dark-mode .calendar-day.occupied{border-top-color:#E06A6A}
+body.dark-mode .form-group label{color:#B8C7D8}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+.cards{grid-template-columns:repeat(2,1fr)}
+.calendar-day{min-height:85px}
+.settings-layout{grid-template-columns:1fr}
+.settings-menu{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+}
+@media(max-width:600px){
+.sidebar{width:185px}
+.main{margin-left:185px}
+.content{padding:15px}
+.topbar{padding:0 15px}
+.topbar h3{font-size:15px}
+.topbar-right{gap:10px}
+.user{font-size:11px}
+.avatar{width:32px;height:32px}
+.form-grid,.leave-options,.cards{grid-template-columns:1fr}
+.calendar-day{min-height:65px;padding:5px 3px}
+.day-status{font-size:8px}
+.calendar-summary{grid-template-columns:1fr}
+.notification-panel{width:280px;right:-45px}
+.settings-content{padding:17px}
+.settings-menu{grid-template-columns:1fr 1fr}
+.theme-button{min-width:110px;flex:1}
+}
+/* ==========================================
+   RESPONSIVE LAYOUT FIX
+========================================== */
+
+/* Make the main content use available screen width */
+.main {
+    min-width: 0;
+}
+
+.content {
+    min-width: 0;
+}
+
+.panel,
+.card,
+.settings-content,
+.settings-menu {
+    min-width: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+    .sidebar {
+        width: 200px;
+    }
+
+    .main {
+        margin-left: 200px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-menu {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .settings-menu button {
+        justify-content: center;
+        padding: 12px 7px;
+        text-align: center;
+    }
+
+    .settings-menu button span {
+        width: auto;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        padding: 14px;
+        overflow: visible;
+    }
+
+    .logo {
+        padding: 4px 8px 12px;
+    }
+
+    .logo h2 {
+        font-size: 21px;
+    }
+
+    .logo p {
+        font-size: 11px;
+    }
+
+    .menu-label {
+        margin: 12px 8px 7px;
+    }
+
+    .sidebar .nav-item {
+        display: inline-block;
+        width: auto;
+        padding: 10px;
+        margin: 2px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .topbar {
+        height: auto;
+        min-height: 65px;
+        padding: 12px 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .topbar h3 {
+        font-size: 15px;
+    }
+
+    .topbar-right {
+        gap: 10px;
+    }
+
+    .user {
+        font-size: 11px;
+    }
+
+    .content {
+        padding: 14px;
+    }
+
+    .heading h2 {
+        font-size: 20px;
+    }
+
+    .cards,
+    .form-grid,
+    .leave-options,
+    .calendar-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .card,
+    .panel {
+        padding: 15px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .form-section-body {
+        padding: 13px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions button {
+        width: 100%;
+    }
+
+    .calendar-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .calendar-grid {
+        grid-template-columns: repeat(7, minmax(35px, 1fr));
+        overflow-x: auto;
+    }
+
+    .calendar-day {
+        min-height: 65px;
+        padding: 5px 3px;
+    }
+
+    .day-status {
+        font-size: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .settings-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-menu button {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .settings-content {
+        padding: 16px;
+    }
+
+    .theme-button {
+        flex: 1 1 100%;
+    }
+
+    .notification-panel {
+        position: fixed;
+        top: 70px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: 400px;
+        margin-left: auto;
+    }
+
+    .about-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .about-row strong {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 360px) {
+    .content {
+        padding: 10px;
+    }
+
+    .topbar {
+        padding: 10px;
+    }
+
+    .sidebar .nav-item {
+        font-size: 10px;
+        padding: 8px;
+    }
+
+    .calendar-grid {
+        grid-template-columns: repeat(7, minmax(30px, 1fr));
+    }
+}
+
+
+/* ==========================================
+   DARK MODE CONTRAST FIX
+========================================== */
+
+body.dark-mode {
+    --background: #111C29;
+    --panel: #1B2A3B;
+    --text: #EAF1F8;
+    --muted: #B5C2D1;
+    --border: #3A4D63;
+    --light-blue: #263D56;
+    --table-head: #263D56;
+    --input-bg: #24364A;
+    --soft-bg: #223449;
+    --line: #34465B;
+
+    color-scheme: dark;
+}
+
+/* Main headings and labels */
+body.dark-mode .heading h2,
+body.dark-mode .topbar h3,
+body.dark-mode .panel h3,
+body.dark-mode .settings-content h3,
+body.dark-mode .settings-option h4,
+body.dark-mode .help-item h4,
+body.dark-mode .calendar-toolbar h3,
+body.dark-mode .calendar-details h4,
+body.dark-mode .calendar-summary-card strong,
+body.dark-mode .about-row strong,
+body.dark-mode .notification-heading h4,
+body.dark-mode .notification-item strong,
+body.dark-mode .sub-options h4 {
+    color: #EAF3FC !important;
+}
+
+/* General text */
+body.dark-mode,
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode label,
+body.dark-mode td,
+body.dark-mode .balance-row,
+body.dark-mode .settings-description,
+body.dark-mode .settings-option p,
+body.dark-mode .help-item p,
+body.dark-mode .font-preview p {
+    color: #D7E2EE;
+}
+
+/* Secondary text */
+body.dark-mode .heading p,
+body.dark-mode .card p,
+body.dark-mode .card small,
+body.dark-mode .settings-description,
+body.dark-mode .settings-option p,
+body.dark-mode .help-item p,
+body.dark-mode .notification-item p,
+body.dark-mode .notification-item small,
+body.dark-mode .calendar-legend,
+body.dark-mode .calendar-details p,
+body.dark-mode .calendar-summary-card p,
+body.dark-mode .empty,
+body.dark-mode .notification-empty,
+body.dark-mode .font-preview small {
+    color: #B5C2D1 !important;
+}
+
+/* Form labels */
+body.dark-mode .form-group label {
+    color: #D7E2EE !important;
+}
+
+/* Tables */
+body.dark-mode th {
+    background: #263D56;
+    color: #EAF3FC;
+}
+
+body.dark-mode td {
+    color: #D7E2EE;
+    border-bottom-color: #34465B;
+}
+
+/* Form fields */
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #24364A;
+    color: #F0F5FA;
+    border-color: #465B72;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+    color: #A9B8C9;
+    opacity: 1;
+}
+
+body.dark-mode input[readonly] {
+    background: #223449;
+    color: #D7E2EE;
+}
+
+/* Settings navigation */
+body.dark-mode .settings-menu button {
+    color: #D7E2EE;
+}
+
+body.dark-mode .settings-menu button:hover,
+body.dark-mode .settings-menu button.active {
+    background: #263D56;
+    color: #91C9FF;
+}
+
+/* Settings buttons */
+body.dark-mode .theme-button {
+    background: #223449;
+    color: #EAF3FC;
+    border-color: #465B72;
+}
+
+body.dark-mode .theme-button.active {
+    background: #263D56;
+    color: #91C9FF;
+    border: 2px solid #70B7FF;
+}
+
+/* Calendar */
+body.dark-mode .calendar-weekday {
+    background: #263D56;
+    color: #EAF3FC;
+}
+
+body.dark-mode .calendar-day {
+    background: #1B2A3B;
+    color: #EAF3FC;
+}
+
+body.dark-mode .calendar-day.other-month {
+    background: #182636;
+    color: #8294A8;
+}
+
+body.dark-mode .calendar-day.occupied {
+    background: #392B32;
+}
+
+body.dark-mode .calendar-day:hover {
+    background: #263D56;
+}
+
+body.dark-mode .calendar-controls button {
+    background: #223449;
+    color: #EAF3FC;
+    border-color: #465B72;
+}
+
+/* Notes and form sections */
+body.dark-mode .note,
+body.dark-mode .form-section-title {
+    background: #263D56;
+    color: #EAF3FC;
+}
+
+body.dark-mode .sub-options,
+body.dark-mode .font-preview {
+    background: #223449;
+    border-color: #3A4D63;
+}
+
+/* Notifications */
+body.dark-mode .notification-button {
+    background: #1B2A3B;
+    color: #EAF3FC;
+    border-color: #465B72;
+}
+
+body.dark-mode .notification-item {
+    border-bottom-color: #34465B;
+}
+
+body.dark-mode .notification-item.unread,
+body.dark-mode .notification-item:hover {
+    background: #263D56;
+}
+
+/* Calendar details and profile */
+body.dark-mode .calendar-details,
+body.dark-mode .calendar-summary-card,
+body.dark-mode .about-details {
+    background: #1B2A3B;
+    border-color: #3A4D63;
+}
+
+/* Keep status badges readable */
+body.dark-mode .status.Pending {
+    background: #514326;
+    color: #FFD987;
+}
+
+body.dark-mode .status.Approved {
+    background: #1E4936;
+    color: #8CE0AE;
+}
+
+body.dark-mode .status.Rejected {
+    background: #512F35;
+    color: #FFAAAA;
+}
+
+/* Override hardcoded inline text colors where possible */
+body.dark-mode [style*="color:#758397"],
+body.dark-mode [style*="color: #758397"],
+body.dark-mode [style*="color:#56677C"],
+body.dark-mode [style*="color: #56677C"],
+body.dark-mode [style*="color:#9AA6B5"],
+body.dark-mode [style*="color: #9AA6B5"] {
+    color: #B5C2D1 !important;
+}
+
+body.dark-mode .notification-file{
+background:#1C3048;
+border-color:#3D5A78;
+color:#E7F1FB
+}
+body.dark-mode .notification-file small{color:#B7C9DC}
+body.dark-mode .notification-file:hover{background:#243E5C}
+
+.form-viewer{
+display:none;position:fixed;inset:0;z-index:80;
+background:rgba(15,35,55,.55);flex-direction:column
+}
+.form-viewer.show{display:flex}
+body.form-open{overflow:hidden}
+.form-viewer-bar{
+display:flex;justify-content:space-between;align-items:center;gap:12px;
+padding:12px 18px;background:#003B70;color:#fff
+}
+.form-viewer-bar strong{display:block;font-size:14px}
+.form-viewer-bar span{display:block;margin-top:2px;font-size:11px;color:#D5E6F7}
+.form-viewer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.form-viewer-actions button{
+border:0;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:bold
+}
+.form-viewer-actions .primary{background:#fff;color:#003B70}
+.form-viewer-actions .ghost{background:transparent;color:#fff;border:1px solid #9CC3E6}
+.form-viewer-scroll{overflow:auto;padding:24px 12px 40px}
+.sheet{
+width:920px;max-width:none;margin:0 auto;background:#fff;color:#111;
+padding:28px 26px 32px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.3
+}
+.sheet *{font-family:Arial,Helvetica,sans-serif;color:#111}
+.csc-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:9px}
+.csc-stamp{
+width:150px;min-height:42px;border:1px solid #111;padding:4px 6px;text-align:center
+}
+.csc-stamp b{display:block;margin-top:6px;font-size:10px}
+.csc-head{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 4px;text-align:center}
+.csc-head .agency{font-size:11px;line-height:1.35}
+.csc-head .dept{font-weight:bold;letter-spacing:.04em}
+.ph-seal{width:46px;height:46px;flex:0 0 auto}
+.dti-logo{
+width:54px;height:46px;border:2px solid #0a4f9a;border-radius:4px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+color:#0a4f9a;line-height:1
+}
+.dti-logo b{font-size:16px;letter-spacing:.04em}
+.dti-logo small{font-size:6px;letter-spacing:.08em;margin-top:2px}
+.sheet h1{text-align:center;font-size:18px;letter-spacing:.04em;margin:8px 0 10px}
+.sheet table.csc{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet table.csc td{border:1px solid #111;padding:5px 6px;vertical-align:top}
+.sheet .lbl{font-weight:bold;font-size:9px;margin-bottom:3px}
+.sheet .val{min-height:16px;font-size:11px;font-weight:bold;padding:1px 2px}
+.sheet .center{text-align:center;font-weight:bold;font-size:11px;background:#fff}
+.name-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.name-row span{display:block;font-size:8px;font-weight:normal}
+.name-row b{display:block;min-height:16px;font-size:11px}
+.opt{display:flex;gap:5px;align-items:flex-start;margin:2px 0}
+.opt i{font-style:italic;font-weight:normal;font-size:8px}
+.csc-box{
+display:inline-block;width:11px;height:11px;border:1px solid #111;
+text-align:center;line-height:10px;font-size:9px;flex:0 0 auto;margin-top:1px
+}
+.csc-box.on{font-weight:bold}
+.fill{
+display:inline-block;min-width:90px;border-bottom:1px solid #111;
+padding:0 4px;font-weight:bold;min-height:12px
+}
+.group-title{font-style:italic;margin:4px 0 2px}
+.days-applied{text-align:center;font-size:14px;font-weight:bold;margin:8px 0}
+.sign{text-align:center;margin-top:16px}
+.sign-name{
+display:inline-block;min-width:180px;border-bottom:1px solid #111;
+font-weight:bold;font-size:11px;padding:0 8px 2px;min-height:16px
+}
+.sign-role{font-size:9px;margin-top:2px}
+.asof{margin:4px 0}
+.asof span{display:inline-block;min-width:120px;border-bottom:1px solid #111;font-weight:bold;text-align:center}
+.sheet table.credits{width:100%;border-collapse:collapse;margin-top:4px}
+.sheet table.credits th,.sheet table.credits td{border:1px solid #111;padding:3px;text-align:center;font-size:9px;font-weight:normal}
+.sheet table.credits td:first-child{text-align:left}
+.sheet table.csc td,.sheet table.csc th{overflow-wrap:anywhere;word-break:normal}
+.sheet .val,.sheet .lbl,.sheet .center{overflow-wrap:anywhere;white-space:normal}
+.sheet .fill{display:inline-block;min-width:90px;max-width:calc(100% - 40px);border-bottom:1px solid #111;padding:0 4px;font-weight:bold;min-height:12px;vertical-align:bottom}
+.sheet .name-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.sheet .name-row div{overflow-wrap:anywhere}
+.sheet .name-row b{display:block;min-height:16px;font-size:11px;overflow-wrap:anywhere}
+.sheet .opt{display:flex;gap:5px;align-items:flex-start;margin:2px 0;overflow-wrap:anywhere}
+.sheet .opt span{overflow-wrap:anywhere;word-break:normal}
+.sheet .disapproval{overflow-wrap:anywhere;word-break:normal}
+.sheet .group-title{overflow-wrap:anywhere}
+#applications #applicationTable td{overflow-wrap:anywhere;word-break:normal;white-space:normal}
+#applications #applicationTable td:last-child{width:110px;white-space:normal}
+.application-action-icons{gap:6px}
+.icon-action{width:32px;height:32px}
+.blank{
+display:inline-block;min-width:36px;border-bottom:1px solid #111;
+text-align:center;font-weight:bold;padding:0 4px
+}
+.official{text-align:center;padding-top:18px !important;padding-bottom:12px !important}
+.disapproval{min-height:36px;font-weight:bold;margin-top:4px}
+
+@media print{
+@page{size:A4 portrait;margin:10mm}
+body.printing-leave-form{background:#fff}
+body.printing-leave-form .sidebar,
+body.printing-leave-form .main{display:none !important}
+body.printing-leave-form .form-viewer{
+display:block !important;position:static;background:#fff
+}
+body.printing-leave-form .form-viewer-bar{display:none !important}
+body.printing-leave-form .form-viewer-scroll{overflow:visible;padding:0}
+body.printing-leave-form .sheet{
+width:auto;box-shadow:none;padding:0;font-size:8.5px
+}
+}
+
+/* ==========================================
+   EMPLOYEE LEAVE HISTORY - MONTHLY TRACKER
+========================================== */
+.history-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.history-toolbar h3{font-size:17px;color:var(--dark-blue);margin:0}
+.history-toolbar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.history-toolbar-actions button,.history-toolbar-actions input{min-height:38px}
+.history-toolbar-actions button{border:1px solid var(--border);border-radius:6px;padding:8px 12px;background:var(--panel);color:var(--dark-blue);font-size:12px}
+.history-toolbar-actions button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.history-toolbar-actions button:hover{filter:brightness(.96)}
+.history-legend{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;padding:13px 14px;margin-bottom:16px;background:var(--soft-bg);border:1px solid var(--border);border-radius:8px}
+.history-legend-title{font-size:10px;font-weight:bold;color:var(--muted);margin-right:2px}
+.history-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text);white-space:nowrap}
+.history-legend-swatch{width:12px;height:12px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.history-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.history-stat{min-width:125px;padding:11px 13px;background:var(--soft-bg);border:1px solid var(--border);border-radius:7px}
+.history-stat span{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.history-stat strong{display:block;color:var(--dark-blue);font-size:19px}
+.history-search-row{display:flex;gap:10px;margin-bottom:14px}
+.history-search-row input{max-width:100%}
+.history-tracker-scroll{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel);-webkit-overflow-scrolling:touch}
+.history-tracker{border-collapse:separate;border-spacing:0;min-width:max-content;width:max-content;font-size:11px}
+.history-tracker th,.history-tracker td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:7px 5px;text-align:center;vertical-align:middle}
+.history-tracker thead th{background:var(--light-blue);color:var(--dark-blue);font-weight:bold}
+.history-tracker .history-fixed-col{position:sticky;left:0;z-index:3;background:var(--dark-blue);color:#fff;text-align:left;min-width:155px;max-width:155px}
+.history-tracker .history-id-col{position:sticky;left:0;z-index:4;background:var(--dark-blue);color:#fff;min-width:76px;max-width:76px}
+.history-tracker .history-name-col{position:sticky;left:76px;z-index:4;background:var(--dark-blue);color:#fff;text-align:left;min-width:185px;max-width:185px}
+.history-tracker thead .history-id-col,.history-tracker thead .history-name-col{background:var(--dark-blue);color:#fff}
+.history-tracker .history-month-head{background:var(--blue);color:#fff;font-size:12px;height:37px}
+.history-tracker .history-weekday{min-width:45px;font-size:10px;padding:7px 3px}
+.history-tracker .history-date{min-width:45px;font-size:10px;background:var(--soft-bg)}
+.history-tracker .history-day-cell{height:62px;min-width:45px;padding:3px;background:var(--panel)}
+.history-tracker .history-day-cell.weekend{background:var(--soft-bg)}
+.history-tracker .history-day-cell.today{box-shadow:inset 0 3px 0 var(--blue)}
+.history-tracker .history-day-cell.empty-day{background:var(--panel)}
+.history-tracker .history-id-value{color:var(--muted);font-weight:normal;text-align:center}
+.history-tracker .history-employee-value{font-weight:bold;text-align:left;white-space:normal;line-height:1.4}
+.history-entry{display:block;width:100%;padding:5px 2px;margin:2px 0;border-radius:4px;color:#172536;font-size:9px;font-weight:bold;line-height:1.2;overflow-wrap:anywhere;cursor:default}
+.history-entry.rejected{outline:2px solid #B83242;outline-offset:-1px}
+.history-entry.approved{border:1px solid rgba(0,0,0,.08)}
+.history-status-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:10px}
+.history-status-pill{padding:5px 9px;border-radius:20px;font-weight:bold}
+.history-status-pill.approved{background:#E5F6EC;color:#238653}
+.history-status-pill.rejected{background:#FDEAEA;color:#C74747}
+.history-empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+body.dark-mode .history-toolbar h3,body.dark-mode .history-stat strong{color:#EAF3FC}
+body.dark-mode .history-legend{background:var(--soft-bg)}
+body.dark-mode .history-tracker .history-month-head{background:#07569b;color:#fff}
+body.dark-mode .history-tracker .history-day-cell{background:#1B2A3B}
+body.dark-mode .history-tracker .history-day-cell.weekend,body.dark-mode .history-tracker .history-date{background:#223449}
+body.dark-mode .history-tracker .history-id-col,body.dark-mode .history-tracker .history-name-col,body.dark-mode .history-tracker .history-fixed-col{background:#063f70;color:#fff}
+@media(max-width:600px){.history-toolbar{align-items:flex-start;flex-direction:column}.history-toolbar-actions{width:100%}.history-toolbar-actions button{flex:1}.history-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.history-stat{min-width:0}.history-tracker .history-name-col{min-width:150px;max-width:150px}}
+@media print{
+ body.printing-employee-history{background:#fff!important;color:#111!important}
+ body.printing-employee-history .sidebar,body.printing-employee-history .topbar,body.printing-employee-history .heading,body.printing-employee-history .history-toolbar-actions,body.printing-employee-history .history-status-note{display:none!important}
+ body.printing-employee-history .main{margin:0!important;width:100%!important}
+ body.printing-employee-history .content{padding:0!important}
+ body.printing-employee-history #history{display:block!important}
+ body.printing-employee-history #history .panel{border:0!important;box-shadow:none!important;padding:0!important}
+ body.printing-employee-history .history-tracker-scroll{overflow:visible!important;border:1px solid #aaa!important}
+ body.printing-employee-history .history-tracker{min-width:0!important;width:100%!important;font-size:7px!important}
+ body.printing-employee-history .history-tracker th,body.printing-employee-history .history-tracker td{padding:3px 2px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body.printing-employee-history .history-tracker .history-fixed-col,body.printing-employee-history .history-tracker .history-id-col,body.printing-employee-history .history-tracker .history-name-col{position:static!important}
+ body.printing-employee-history .history-tracker .history-day-cell{height:40px!important;min-width:0!important}
+ body.printing-employee-history .history-tracker .history-weekday,body.printing-employee-history .history-tracker .history-date{min-width:0!important}
+ body.printing-employee-history .history-entry{font-size:6px!important;padding:2px 0!important}
+ @page{size:landscape;margin:10mm}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="logo"><h2>DTI</h2><p>Employee Leave Portal</p></div>
+
+ <div class="menu-label">Employee Menu</div>
+ <button class="nav-item active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+ <button class="nav-item" onclick="showPage('apply',this)">＋ Apply for Leave</button>
+ <button class="nav-item" onclick="showPage('applications',this)">▤ My Applications</button>
+ <button class="nav-item" onclick="showPage('calendar',this)">▦ Leave Calendar</button>
+ <button class="nav-item" onclick="showPage('balances',this)">◷ Leave Balances</button>
+ <button class="nav-item" onclick="showPage('history',this)">◴ Leave History</button>
+
+ <div class="menu-label">Account</div>
+ <button class="nav-item" onclick="showPage('profile',this)">♙ My Profile</button>
+ <button class="nav-item" onclick="showPage('settings',this)">⚙ Settings</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <h3 id="pageTitle">Employee Dashboard</h3>
+ <div class="topbar-right">
+   <div class="notification-wrap">
+    <button class="notification-button" onclick="toggleNotifications()" title="Notifications">
+     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+     <span id="notificationCount" class="notification-count hidden">0</span>
+   </button>
+   <div class="notification-panel" id="notificationPanel">
+    <div class="notification-heading">
+     <h4>Notifications</h4>
+     <button onclick="markAllNotificationsRead()">Mark all as read</button>
+    </div>
+    <div id="notificationList"></div>
+   </div>
+  </div>
+  <div class="user">
+   <div class="avatar" id="avatar">--</div>
+   <span id="headerName">Employee</span>
+  </div>
+ </div>
+</header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+ <div class="heading">
+  <h2>Welcome, <span id="welcomeName">Employee</span>!</h2>
+  <p>Manage your leave applications and monitor your leave records.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><p>Vacation Leave Balance</p><h2 id="dashVL">--</h2><small>Available credits</small></div>
+  <div class="card"><p>Sick Leave Balance</p><h2 id="dashSL">--</h2><small>Available credits</small></div>
+  <div class="card"><p>Pending Applications</p><h2 id="dashPending">0</h2><small>Awaiting HR review</small></div>
+ </div>
+ <div class="panel">
+  <div class="panel-header">
+   <h3>Recent Leave Applications</h3>
+   <button class="btn btn-light" onclick="showPage('applications')">View All</button>
+  </div>
+  <div class="table-wrapper">
+   <table>
+    <thead><tr><th>Application No.</th><th>Leave Type</th><th>Date Filed</th><th>Inclusive Dates</th><th>Status</th></tr></thead>
+    <tbody id="dashboardTable"></tbody>
+   </table>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>Quick Actions</h3>
+  <button class="btn" onclick="showPage('apply')">+ Apply for Leave</button>
+  <button class="btn btn-light" onclick="showPage('balances')">View Leave Balances</button>
+ </div>
+</section>
+
+<!-- APPLY FOR LEAVE -->
+<section id="apply" class="page">
+ <div class="heading">
+  <h2>Application for Leave</h2>
+  <p>Complete the application form based on DTI Civil Service Form No. 6 (Revised 2020).</p>
+ </div>
+ <div class="note">
+  Your employee information is retrieved automatically from your account when you log in. Only complete the leave application details below. Items 7.A–7.D are reserved for HR and authorized officers.
+ </div>
+
+ <form id="leaveForm">
+  <div class="form-section">
+   <div class="form-section-title">1–5. Employee Information</div>
+   <div class="form-section-body">
+    <div class="form-grid">
+     <div class="form-group"><label for="firstName">First Name</label><input id="firstName" readonly aria-readonly="true" tabindex="-1"></div>
+     <div class="form-group"><label for="middleName">Middle Name</label><input id="middleName" readonly aria-readonly="true" tabindex="-1"></div>
+     <div class="form-group"><label for="lastName">Last Name</label><input id="lastName" readonly aria-readonly="true" tabindex="-1"></div>
+     <div class="form-group"><label for="office">Office / Department</label><input id="office" readonly aria-readonly="true"></div>
+     <div class="form-group"><label for="position">Position</label><input id="position" readonly aria-readonly="true"></div>
+     <div class="form-group"><label for="salary">Salary</label><input type="text" id="salary" readonly aria-readonly="true"></div>
+     <div class="form-group"><label for="filingDate">Date of Filing</label><input type="date" id="filingDate" readonly aria-readonly="true" required title="Automatically recorded when you open the application form"></div>
+    </div>
+    <div id="employeeMatchMessage" class="match-message match-ok">Employee information is automatically retrieved from your logged-in account.</div>
+    <input type="hidden" id="matchedEmployeeID">
+   </div>
+  </div>
+
+  <div class="form-section">
+   <div class="form-section-title">6. Details of Application — 6.A Type of Leave to Be Availed Of</div>
+   <div class="form-section-body">
+    <div class="leave-options">
+     <label class="leave-option"><input type="radio" name="leaveType" value="Vacation Leave" required><span>Vacation Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Mandatory / Forced Leave"><span>Mandatory / Forced Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Sick Leave"><span>Sick Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Maternity Leave"><span>Maternity Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Paternity Leave"><span>Paternity Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Special Privilege Leave"><span>Special Privilege Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Solo Parent Leave"><span>Solo Parent Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Study Leave"><span>Study Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="10-Day VAWC Leave"><span>10-Day VAWC Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Rehabilitation Privilege"><span>Rehabilitation Privilege</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Special Leave Benefits for Women"><span>Special Leave Benefits for Women</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Special Emergency (Calamity) Leave"><span>Special Emergency (Calamity) Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Adoption Leave"><span>Adoption Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Wellness Leave"><span>Wellness Leave</span></label>
+     <label class="leave-option"><input type="radio" name="leaveType" value="Others"><span>Others (Specify)</span></label>
+    </div>
+    <div id="otherLeaveBox" class="sub-options hidden">
+     <h4>Other Leave Type</h4>
+     <div class="form-group"><label>Specify</label><input type="text" id="otherLeave"></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="form-section">
+   <div class="form-section-title">6.B Details of Leave</div>
+   <div class="form-section-body">
+    <div id="vacationDetails" class="sub-options hidden">
+     <h4>In Case of Vacation / Special Privilege Leave</h4>
+     <label class="leave-option"><input type="radio" name="vacationLocation" value="Within the Philippines"><span>Within the Philippines</span></label>
+     <div class="form-group"><input id="phLocation" placeholder="Specify location"></div>
+     <label class="leave-option"><input type="radio" name="vacationLocation" value="Abroad"><span>Abroad (Specify)</span></label>
+     <div class="form-group"><input id="abroadLocation" placeholder="Specify location"></div>
+    </div>
+    <div id="sickDetails" class="sub-options hidden">
+     <h4>In Case of Sick Leave</h4>
+     <label class="leave-option"><input type="radio" name="sickLocation" value="In Hospital"><span>In Hospital (Specify Illness)</span></label>
+     <div class="form-group"><input id="hospitalIllness" placeholder="Specify illness"></div>
+     <label class="leave-option"><input type="radio" name="sickLocation" value="Out Patient"><span>Out Patient (Specify Illness)</span></label>
+     <div class="form-group"><input id="outpatientIllness" placeholder="Specify illness"></div>
+    </div>
+    <div id="womenDetails" class="sub-options hidden">
+     <h4>In Case of Special Leave Benefits for Women</h4>
+     <div class="form-group"><label>Specify Illness</label><input id="womenIllness"></div>
+    </div>
+    <div id="studyDetails" class="sub-options hidden">
+     <h4>In Case of Study Leave</h4>
+     <label class="leave-option"><input type="checkbox" name="studyPurpose" value="Completion of Master's Degree"><span>Completion of Master's Degree</span></label>
+     <label class="leave-option"><input type="checkbox" name="studyPurpose" value="BAR/Board Examination Review"><span>BAR / Board Examination Review</span></label>
+    </div>
+    <div class="sub-options">
+     <h4>Other Purpose</h4>
+     <label class="leave-option"><input type="checkbox" name="otherPurpose" value="Monetization of Leave Credits"><span>Monetization of Leave Credits</span></label>
+     <label class="leave-option"><input type="checkbox" name="otherPurpose" value="Terminal Leave"><span>Terminal Leave</span></label>
+    </div>
+   </div>
+  </div>
+
+  <div class="form-section">
+   <div class="form-section-title">6.C Number of Working Days Applied For</div>
+   <div class="form-section-body">
+    <div class="form-grid">
+     <div class="form-group"><label>Number of Working Days Applied For</label><input type="number" id="workingDays" min="1" step="1" required readonly placeholder="Automatically calculated"></div>
+     <div class="form-group"><label>Inclusive Date — From</label><input type="date" id="dateFrom" required></div>
+     <div class="form-group"><label>Inclusive Date — To</label><input type="date" id="dateTo" required></div>
+    </div>
+    <p style="font-size:11px;color:#758397">Working days are automatically calculated from your inclusive dates, excluding Saturdays, Sundays, and listed Philippine holidays.</p>
+   </div>
+  </div>
+
+  <div class="form-section">
+   <div class="form-section-title">6.D Commutation</div>
+   <div class="form-section-body">
+    <label class="leave-option"><input type="radio" name="commutation" value="Not Requested" required><span>Not Requested</span></label>
+    <label class="leave-option" style="margin-top:12px"><input type="radio" name="commutation" value="Requested"><span>Requested</span></label>
+   </div>
+  </div>
+
+  <div class="form-section">
+   <div class="form-section-title">7. Details of Action on Application — HR Use Only</div>
+   <div class="form-section-body">
+    <div class="note">This entire section is locked for employees. HR and authorized officers will complete it after reviewing the application.</div>
+    <fieldset disabled style="border:0;padding:0;margin:0;opacity:.72">
+     <div class="form-grid">
+      <div class="form-group"><label>7.A Certification of Leave Credits</label><input placeholder="For HR completion"></div>
+      <div class="form-group"><label>7.B Recommendation</label><input placeholder="For HR completion"></div>
+      <div class="form-group"><label>7.C Approved For</label><input placeholder="For authorized officer"></div>
+      <div class="form-group"><label>7.D Disapproved Due To</label><input placeholder="For authorized officer"></div>
+     </div>
+    </fieldset>
+   </div>
+  </div>
+  <div class="note">
+   After HR processing, the completed Civil Service Form No. 6 will be attached to your notification for viewing, printing, or downloading.
+  </div>
+   <div class="form-actions">
+    <button type="reset" class="btn btn-light">Clear Form</button>
+    <button type="button" class="btn btn-light" onclick="previewLeaveApplication()">Preview</button>
+    <button type="submit" class="btn">Submit Application</button>
+   </div>
+ </form>
+</section>
+
+<!-- APPLICATIONS -->
+<section id="applications" class="page">
+ <div class="heading"><h2>My Leave Applications</h2><p>Monitor your submitted applications and view their processing status.</p></div>
+ <div class="note">The View / Print option becomes available after HR has completed the application processing details.</div>
+ <div class="panel">
+  <div class="table-wrapper">
+   <table>
+    <thead><tr><th>Application No.</th><th>Leave Type</th><th>Date Filed</th><th>Inclusive Dates</th><th>Working Days</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="applicationTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar" class="page">
+ <div class="heading"><h2>Leave Calendar</h2><p>View approved employee leave schedules and Philippine public holidays.</p></div>
+ <div class="calendar-layout">
+  <div class="calendar-main panel">
+   <div class="calendar-toolbar">
+    <h3 id="calendarMonth">Month Year</h3>
+    <div class="calendar-controls">
+     <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Previous month">‹</button>
+     <button type="button" onclick="goToCurrentMonth()">Today</button>
+     <button type="button" onclick="changeCalendarMonth(1)" aria-label="Next month">›</button>
+    </div>
+   </div>
+   <div class="calendar-legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#0056A6"></span>Approved Leave</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#D49A2A"></span>Public Holiday</div>
+   </div>
+   <div class="calendar-grid" id="calendarGrid"></div>
+   <div class="calendar-details">
+    <h4 id="selectedDateTitle">Selected Date</h4>
+    <div id="selectedDateDetails"><p>Select a date to view the holiday and approved leave schedules.</p></div>
+   </div>
+  </div>
+  <aside class="holiday-panel">
+   <h3 id="holidayListTitle">Philippine Holidays</h3>
+   <p class="holiday-panel-intro">Official national holidays and special days for the selected calendar year.</p>
+   <div class="holiday-list" id="holidayList"></div>
+   <div class="calendar-holiday-note">Holiday dates are shown for reference. Check later government proclamations for additional or updated dates.</div>
+  </aside>
+ </div>
+</section>
+
+<!-- BALANCES -->
+<section id="balances" class="page">
+ <div class="heading"><h2>My Leave Balances</h2><p>View your available leave credits.</p></div>
+ <div class="note">Leave balances are retrieved from the employee records maintained by HR and adjusted for approved leave applications.</div>
+ <div class="panel">
+  <h3>Leave Credit Summary</h3>
+  <div class="balance-row"><span>Vacation Leave</span><strong id="balanceVL">Not yet configured</strong></div>
+  <div class="balance-row"><span>Sick Leave</span><strong id="balanceSL">Not yet configured</strong></div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+ <div class="heading"><h2>Leave History</h2><p>Track your processed leave schedules. Only your own leave records are displayed.</p></div>
+ <div class="panel">
+  <div class="history-toolbar">
+   <h3 id="employeeHistoryMonthTitle">Leave History</h3>
+   <div class="history-toolbar-actions">
+    <button type="button" onclick="changeEmployeeHistoryMonth(-1)" aria-label="Previous month">‹</button>
+    <input type="month" id="employeeHistoryMonth" aria-label="Select month" onchange="renderEmployeeLeaveHistory()" style="width:165px">
+    <button type="button" onclick="changeEmployeeHistoryMonth(1)" aria-label="Next month">›</button>
+    <button type="button" onclick="goToEmployeeHistoryCurrentMonth()">Today</button>
+    <button type="button" class="primary" onclick="downloadEmployeeLeaveHistory()">Download</button>
+    <button type="button" class="primary" onclick="printEmployeeLeaveHistory()">Print</button>
+   </div>
+  </div>
+  <div class="history-legend" id="employeeHistoryLegend"></div>
+  <div class="history-stats">
+   <div class="history-stat"><span>Approved Applications</span><strong id="employeeHistoryApproved">0</strong></div>
+   <div class="history-stat"><span>Rejected Applications</span><strong id="employeeHistoryRejected">0</strong></div>
+   <div class="history-stat"><span>Leave Days in View</span><strong id="employeeHistoryDays">0</strong></div>
+  </div>
+  <div class="history-tracker-scroll" id="employeeHistoryTrackerWrap">
+   <div id="employeeHistoryTracker"></div>
+  </div>
+  <div class="history-status-note">
+   <span class="history-status-pill approved">✓ Approved</span>
+   <span class="history-status-pill rejected">× Rejected</span>
+   <span>Hover over a colored entry to view its application details. A red outline identifies a rejected application.</span>
+  </div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+ <div class="heading"><h2>My Profile</h2><p>Your profile is identified when you enter your name in the leave application form.</p></div>
+ <div class="panel">
+  <div class="note">No login session is required for this temporary version. Submit an application using the same name recorded in Admin Dashboard → Employee Management.</div>
+  <div class="form-grid">
+   <div class="form-group"><label>Matched Employee ID</label><input id="profileID" readonly placeholder="Not matched yet"></div>
+   <div class="form-group"><label>Full Name</label><input id="profileName" readonly placeholder="Not matched yet"></div>
+   <div class="form-group"><label>Office / Department</label><input id="profileOffice" readonly></div>
+   <div class="form-group"><label>Position</label><input id="profilePosition" readonly></div>
+  </div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <div class="heading">
+  <h1>Settings</h1>
+  <p class="settings-intro">Customize your dashboard experience, adjust the display, and learn more about the system.</p>
+ </div>
+
+ <div class="settings-layout">
+  <button class="settings-card active" type="button" data-setting="appearance" onclick="openSetting('appearance')">
+   <span class="setting-icon">◐</span>
+   <strong>Appearance</strong>
+   <small>Choose between Light Mode and Dark Mode.</small>
+  </button>
+  <button class="settings-card" type="button" data-setting="display" onclick="openSetting('display')">
+   <span class="setting-icon">Aa</span>
+   <strong>Display</strong>
+   <small>Adjust the font size of your dashboard.</small>
+  </button>
+  <button class="settings-card" type="button" data-setting="help" onclick="openSetting('help')">
+   <span class="setting-icon">?</span>
+   <strong>Help</strong>
+   <small>View instructions on using the system.</small>
+  </button>
+  <button class="settings-card" type="button" data-setting="about" onclick="openSetting('about')">
+   <span class="setting-icon">ⓘ</span>
+   <strong>About</strong>
+   <small>Learn about the DTI Leave Monitoring System.</small>
+  </button>
+ </div>
+
+ <!-- APPEARANCE PANEL -->
+ <div class="settings-panel active" id="setting-appearance">
+  <div class="settings-panel-header">
+   <div class="settings-panel-icon">◐</div>
+   <div><h3>Appearance</h3><p>Select the theme you prefer for the Employee Dashboard.</p></div>
+  </div>
+  <div class="theme-options" role="radiogroup" aria-label="Theme preference">
+   <label class="radio-card selected" id="lightThemeCard">
+    <input type="radio" name="themeChoice" value="light" checked onchange="setTheme(this.value)" aria-label="Light Mode">
+    <span class="theme-symbol light-symbol" aria-hidden="true">☀</span>
+    <span class="theme-copy"><strong>Light Mode</strong><small>Bright interface with a clean, light background</small></span>
+    <span class="theme-check" aria-hidden="true">✓</span>
+   </label>
+   <label class="radio-card" id="darkThemeCard">
+    <input type="radio" name="themeChoice" value="dark" onchange="setTheme(this.value)" aria-label="Dark Mode">
+    <span class="theme-symbol dark-symbol" aria-hidden="true">☾</span>
+    <span class="theme-copy"><strong>Dark Mode</strong><small>Darker interface for a softer viewing experience</small></span>
+    <span class="theme-check" aria-hidden="true">✓</span>
+   </label>
+  </div>
+  <p class="settings-status" id="themeStatus" style="margin-top:18px">Your selected appearance is saved automatically.</p>
+ </div>
+
+ <!-- DISPLAY PANEL -->
+ <div class="settings-panel" id="setting-display">
+  <div class="settings-panel-header">
+   <div class="settings-panel-icon">Aa</div>
+   <div><h3>Display</h3><p>Adjust the text size throughout the dashboard to make information easier to read.</p></div>
+  </div>
+  <div class="display-control">
+   <div class="font-size-labels">
+    <span>Font Size</span>
+    <span class="font-size-value" id="fontSizeValue">100%</span>
+   </div>
+   <input class="font-range" type="range" id="fontSizeSlider" min="85" max="125" step="5" value="100" oninput="changeFontSize(this.value)" onchange="changeFontSize(this.value)">
+   <div class="range-labels"><span>Smaller</span><span>Default</span><span>Larger</span></div>
+   <div class="font-preview-box">
+    <small>LIVE TEXT PREVIEW</small>
+    <p id="fontPreviewText">This is how text will appear throughout your Employee Dashboard.</p>
+   </div>
+  </div>
+  <p class="settings-status" id="fontStatus" style="margin-top:17px">Your font size preference is saved automatically.</p>
+  <button class="btn btn-light btn-small" style="margin-top:10px" onclick="resetFontSize()">Reset to Default</button>
+ </div>
+
+ <!-- HELP PANEL -->
+ <div class="settings-panel" id="setting-help">
+  <div class="settings-panel-header">
+   <div class="settings-panel-icon">?</div>
+   <div><h3>Help and User Guide</h3><p>Instructions for using the different sections of the Employee Dashboard.</p></div>
+  </div>
+
+  <div class="help-item">
+   <h4>1. Dashboard</h4>
+   <p>The Dashboard provides an overview of your Vacation Leave Balance, Sick Leave Balance, and Pending Applications. It also displays your recent leave applications and quick actions.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>2. Apply for Leave</h4>
+   <p>Open Apply for Leave and complete the required employee information, leave type, leave details, inclusive dates, number of working days, and commutation preference. Make sure your name matches your employee record before submitting.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>3. My Applications</h4>
+   <p>View the leave applications you have submitted and monitor whether each application is Pending, Approved, or Rejected. Completed applications may also have a View / Print option.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>4. Leave Calendar</h4>
+   <p>View approved leave schedules and employee availability. Use the calendar arrows to move between months and select a date to see its approved leave schedules.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>5. Leave Balances</h4>
+   <p>Check your available Vacation Leave and Sick Leave credits. The displayed balances depend on the employee records maintained by HR.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>6. Leave History</h4>
+   <p>Review your previously processed leave applications, including their inclusive dates, working days, status, and available print options.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>7. My Profile</h4>
+   <p>View your matched Employee ID, full name, office or department, and position after your employee record has been identified.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>8. Notifications</h4>
+   <p>Click the notification icon in the upper-right corner to view updates about your leave applications. An approved application includes the completed Application for Leave (Civil Service Form No. 6). Open the attachment to download or print the form. You may mark individual notifications or all notifications as read.</p>
+  </div>
+
+  <div class="help-item">
+   <h4>9. Settings</h4>
+   <p>Use Appearance to switch between Light Mode and Dark Mode. Use Display to adjust the font size. The Help section provides this guide, while About contains information about the system.</p>
+  </div>
+ </div>
+
+ <!-- ABOUT PANEL -->
+ <div class="settings-panel" id="setting-about">
+  <div class="settings-panel-header">
+   <div class="settings-panel-icon">ⓘ</div>
+   <div><h3>About the System</h3><p>System information and overview.</p></div>
+  </div>
+  <div class="about-logo">DTI</div>
+  <h2>DTI Employee Leave Monitoring System</h2>
+  <p class="settings-description">
+   The DTI Employee Leave Monitoring System is a web-based platform designed to help employees manage their leave applications and monitor their leave records. It provides convenient access to leave application details, application status, leave balances, leave schedules, and notifications.
+  </p>
+  <div class="settings-option">
+   <h4>System Overview</h4>
+   <p>
+    Through the Employee Dashboard, employees can submit leave applications, review their application history, check available leave credits, view approved leave schedules, and receive updates about the processing of their applications.
+   </p>
+  </div>
+  <div class="settings-option">
+   <h4>Purpose of the System</h4>
+   <p>
+    The system aims to provide a more organized and accessible way of monitoring employee leave applications and related records.
+   </p>
+  </div>
+  <div class="about-details">
+   <div class="about-row"><span>System Name</span><strong>DTI Employee Leave Monitoring System</strong></div>
+   <div class="about-row"><span>Portal</span><strong>Employee Dashboard</strong></div>
+   <div class="about-row"><span>Platform</span><strong>Web-Based System</strong></div>
+   <div class="about-row"><span>Version</span><strong>1.0</strong></div>
+  </div>
+ </div>
+</section>
+
+</div>
+</main>
+
+<div class="form-viewer" id="formViewer" aria-hidden="true">
+ <div class="form-viewer-bar">
+  <div>
+   <strong id="formViewerTitle">Application for Leave</strong>
+   <span id="formViewerFile">Civil Service Form No. 6</span>
+  </div>
+  <div class="form-viewer-actions">
+    <button type="button" class="primary" onclick="printDraftLeaveApplication()">Print</button>
+    <button type="button" class="ghost" onclick="closeLeavePreview()">Close Preview</button>
+   </div>
+ </div>
+ <div class="form-viewer-scroll">
+  <div id="leaveFormSheet" class="sheet"></div>
+ </div>
+</div>
+
+<script>
+/* ==========================================
+   SHARED STORAGE KEYS
+========================================== */
+
+const EMPLOYEES_KEY = "dti_employees";
+const APPLICATIONS_KEY = "dti_applications";
+const NOTIFICATIONS_KEY = "dti_notifications";
+const SESSION_EMPLOYEE_KEY = "dti_employee_portal_employee_id";
+const STATUS_SNAPSHOT_KEY = "dti_employee_status_snapshots";
+
+const THEME_KEY = "dti_employee_theme";
+const FONT_SIZE_KEY = "dti_employee_font_size";
+
+let matchedEmployee = null;
+let applications = [];
+let employeeNotifications = [];
+
+function readStorage(key, fallback = []) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value ?? fallback;
+    } catch (error) {
+        console.error("Unable to read " + key, error);
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getEmployeeRecords() {
+    const records = readStorage(EMPLOYEES_KEY, []);
+    return Array.isArray(records) ? records : [];
+}
+
+function loadAllApplications() {
+    const records = readStorage(APPLICATIONS_KEY, []);
+    return Array.isArray(records) ? records : [];
+}
+
+function firstAvailable(...values) {
+    return values.find(value =>
+        value !== undefined &&
+        value !== null &&
+        String(value).trim() !== ""
+    ) ?? "";
+}
+
+function normalizeName(value) {
+    return String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[.,'-]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getEmployeeID(record) {
+    return String(firstAvailable(
+        record.id,
+        record.employeeId,
+        record.employeeID,
+        record.employee_id
+    )).trim();
+}
+
+function employeeFullName(record) {
+    const first = firstAvailable(record.first, record.firstName);
+    const middle = firstAvailable(record.middle, record.middleName);
+    const last = firstAvailable(record.last, record.lastName);
+
+    return [first, middle, last]
+        .filter(value => String(value).trim() !== "")
+        .join(" ")
+        .trim() || String(record.name ?? "").trim();
+}
+
+function isActiveEmployee(record) {
+    const status = String(record.status ?? "Active").toLowerCase().trim();
+    return !["inactive", "disabled", "terminated"].includes(status);
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[character]));
+}
+
+function normalizedStatus(value) {
+    const status = String(value ?? "Pending").trim().toLowerCase();
+
+    if (status === "approved" || status === "approve") return "Approved";
+    if (status === "rejected" || status === "disapproved" || status === "declined") return "Rejected";
+
+    return "Pending";
+}
+
+/* ==========================================
+   SETTINGS: THEME AND FONT SIZE
+========================================== */
+
+/* ==========================================
+   SETTINGS: THEME AND FONT SIZE
+========================================== */
+
+function setTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+
+    document.body.classList.toggle(
+        "dark-mode",
+        selectedTheme === "dark"
+    );
+
+    localStorage.setItem(THEME_KEY, selectedTheme);
+
+    const lightCard = document.getElementById("lightThemeCard");
+    const darkCard = document.getElementById("darkThemeCard");
+
+    if (lightCard && darkCard) {
+        lightCard.classList.toggle("selected", selectedTheme === "light");
+        darkCard.classList.toggle("selected", selectedTheme === "dark");
+    }
+
+    const lightInput = document.querySelector('input[name="themeChoice"][value="light"]');
+    const darkInput = document.querySelector('input[name="themeChoice"][value="dark"]');
+    if (lightInput) lightInput.checked = selectedTheme === "light";
+    if (darkInput) darkInput.checked = selectedTheme === "dark";
+}
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    setTheme(savedTheme);
+}
+
+
+/* FONT SIZE */
+
+const originalFontSizes = new WeakMap();
+
+function applyFontSize(value) {
+    const scale = Number(value) / 100;
+
+    const textElements = document.querySelectorAll(`
+        .main h1,
+        .main h2,
+        .main h3,
+        .main h4,
+        .main p,
+        .main span,
+        .main label,
+        .main small,
+        .main strong,
+        .main td,
+        .main th,
+        .main button,
+        .main input,
+        .main select,
+        .main textarea,
+        .main .nav-item
+    `);
+
+    textElements.forEach(element => {
+        if (
+            element.id === "fontSizeValue" ||
+            element.id === "fontSizeSlider" ||
+            element.closest(".font-size-control")
+        ) {
+            return;
+        }
+
+        if (!originalFontSizes.has(element)) {
+            const computedSize = parseFloat(
+                window.getComputedStyle(element).fontSize
+            );
+
+            if (Number.isFinite(computedSize)) {
+                originalFontSizes.set(element, computedSize);
+            }
+        }
+
+        const originalSize = originalFontSizes.get(element);
+
+        if (originalSize) {
+            element.style.fontSize =
+                (originalSize * scale) + "px";
+        }
+    });
+
+    const preview = document.getElementById("fontPreviewText");
+
+    if (preview) {
+        preview.style.fontSize = (14 * scale) + "px";
+    }
+}
+
+function changeFontSize(value) {
+    const size = Math.min(
+        125,
+        Math.max(85, Number(value) || 100)
+    );
+
+    const slider = document.getElementById("fontSizeSlider");
+    const display = document.getElementById("fontSizeValue");
+
+    if (slider) slider.value = size;
+    if (display) display.textContent = size + "%";
+
+    localStorage.setItem(FONT_SIZE_KEY, String(size));
+
+    applyFontSize(size);
+}
+
+function resetFontSize() {
+    changeFontSize(100);
+}
+
+function loadFontSize() {
+    const savedSize = Number(
+        localStorage.getItem(FONT_SIZE_KEY)
+    ) || 100;
+
+    changeFontSize(savedSize);
+}
+
+
+/* Automatically apply the selected size to newly generated content. */
+
+const fontSizeObserver = new MutationObserver(mutations => {
+    const savedSize = Number(
+        localStorage.getItem(FONT_SIZE_KEY)
+    ) || 100;
+
+    if (savedSize === 100) return;
+
+    const hasNewElements = mutations.some(mutation =>
+        mutation.addedNodes.length > 0
+    );
+
+    if (hasNewElements) {
+        requestAnimationFrame(() => {
+            applyFontSize(savedSize);
+        });
+    }
+});
+
+fontSizeObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+});
+/* ==========================================
+   SETTINGS NAVIGATION
+========================================== */
+
+/* ==========================================
+   SETTINGS NAVIGATION
+========================================== */
+
+function openSetting(name) {
+    const validSettings = ["appearance", "display", "help", "about"];
+    const selected = validSettings.includes(name) ? name : "appearance";
+
+    document.querySelectorAll(".settings-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "setting-" + selected);
+    });
+
+    document.querySelectorAll(".settings-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.setting === selected);
+    });
+}
+
+/* ==========================================
+   EMPLOYEE MATCHING
+========================================== */
+
+function clearMatchedProfile() {
+    document.getElementById("office").value = "";
+    document.getElementById("position").value = "";
+    document.getElementById("matchedEmployeeID").value = "";
+
+    document.getElementById("profileID").value = "";
+    document.getElementById("profileName").value = "";
+    document.getElementById("profileOffice").value = "";
+    document.getElementById("profilePosition").value = "";
+
+    document.getElementById("headerName").textContent = "Employee";
+    document.getElementById("welcomeName").textContent = "Employee";
+    document.getElementById("avatar").textContent = "--";
+}
+
+function setMatchedEmployee(employee) {
+    matchedEmployee = employee;
+
+    const employeeID = getEmployeeID(employee);
+    const fullName = employeeFullName(employee);
+    const office = firstAvailable(employee.office, employee.department, employee.division);
+    const position = firstAvailable(employee.position);
+
+    sessionStorage.setItem(SESSION_EMPLOYEE_KEY, employeeID);
+
+    document.getElementById("matchedEmployeeID").value = employeeID;
+    document.getElementById("office").value = office;
+    document.getElementById("position").value = position;
+    document.getElementById("salary").value = firstAvailable(
+        employee.salary, employee.monthlySalary, employee.monthly_salary, employee.rate
+    );
+
+    document.getElementById("profileID").value = employeeID;
+    document.getElementById("profileName").value = fullName;
+    document.getElementById("profileOffice").value = office;
+    document.getElementById("profilePosition").value = position;
+
+    document.getElementById("headerName").textContent = fullName;
+    document.getElementById("welcomeName").textContent = fullName;
+
+    const parts = fullName.split(/\s+/);
+    document.getElementById("avatar").textContent =
+        parts.slice(0, 2).map(part => part[0]).join("").toUpperCase();
+
+    document.getElementById("employeeMatchMessage").textContent =
+        "Employee record matched: " + fullName + " (Employee ID: " + employeeID + ").";
+
+    document.getElementById("employeeMatchMessage").className =
+        "match-message match-ok";
+}
+
+function matchEmployeeByName() {
+    const first = document.getElementById("firstName").value.trim();
+    const middle = document.getElementById("middleName").value.trim();
+    const last = document.getElementById("lastName").value.trim();
+
+    const message = document.getElementById("employeeMatchMessage");
+
+    matchedEmployee = null;
+    document.getElementById("matchedEmployeeID").value = "";
+
+    if (!first || !last) {
+        message.textContent = "Enter your first and last name to check your Employee Management record.";
+        message.className = "match-message";
+        clearMatchedProfile();
+        sessionStorage.removeItem(SESSION_EMPLOYEE_KEY);
+        refreshEmployeeApplications();
+        return null;
+    }
+
+    const enteredName = normalizeName(
+        [first, middle, last].filter(Boolean).join(" ")
+    );
+
+    const employees = getEmployeeRecords().filter(isActiveEmployee);
+
+    const matches = employees.filter(record =>
+        normalizeName(employeeFullName(record)) === enteredName
+    );
+
+    if (matches.length === 1) {
+        const employee = matches[0];
+        const employeeID = getEmployeeID(employee);
+
+        if (!employeeID) {
+            message.textContent = "A matching employee name was found, but the Employee ID is missing. Please ask HR to complete the employee record.";
+            message.className = "match-message match-error";
+            clearMatchedProfile();
+            refreshEmployeeApplications();
+            return null;
+        }
+
+        setMatchedEmployee(employee);
+        refreshEmployeeApplications();
+        return employee;
+    }
+
+    clearMatchedProfile();
+    sessionStorage.removeItem(SESSION_EMPLOYEE_KEY);
+
+    if (matches.length > 1) {
+        message.textContent = "More than one employee has this name. Please ask HR to verify your correct employee record before submitting.";
+    } else {
+        message.textContent = "No matching employee was found. Check the spelling and middle name. Your name must match the record in Admin Dashboard → Employee Management.";
+    }
+
+    message.className = "match-message match-error";
+    refreshEmployeeApplications();
+
+    return null;
+}
+
+// Employee identity fields are read-only and loaded from the authenticated session.
+
+function restoreEmployeeFromSession() {
+    const savedID = sessionStorage.getItem(SESSION_EMPLOYEE_KEY);
+    if (!savedID) return;
+
+    const record = getEmployeeRecords().find(employee =>
+        getEmployeeID(employee) === String(savedID) && isActiveEmployee(employee)
+    );
+
+    if (!record) {
+        sessionStorage.removeItem(SESSION_EMPLOYEE_KEY);
+        return;
+    }
+
+    document.getElementById("firstName").value =
+        firstAvailable(record.first, record.firstName);
+
+    document.getElementById("middleName").value =
+        firstAvailable(record.middle, record.middleName);
+
+    document.getElementById("lastName").value =
+        firstAvailable(record.last, record.lastName);
+
+    setMatchedEmployee(record);
+}
+
+function currentEmployeeID() {
+    return matchedEmployee ? getEmployeeID(matchedEmployee) : "";
+}
+
+/* ==========================================
+   APPLICATION DATA HELPERS
+========================================== */
+
+function getApplicationEmployeeID(app) {
+    return String(firstAvailable(
+        app.employeeId,
+        app.employeeID,
+        app.employee_id,
+        app.employee
+    )).trim();
+}
+
+function getApplicationStart(app) {
+    return firstAvailable(app.dateFrom, app.start, app.startDate, app.from);
+}
+
+function getApplicationEnd(app) {
+    return firstAvailable(app.dateTo, app.end, app.endDate, app.to);
+}
+
+function getApplicationDays(app) {
+    return firstAvailable(app.workingDays, app.days, app.numberOfDays, 0);
+}
+
+function getApplicationType(app) {
+    return firstAvailable(app.leaveType, app.type, app.selectedLeaveType);
+}
+
+function getApplicationDateFiled(app) {
+    return firstAvailable(app.dateFiled, app.filingDate, app.createdAt);
+}
+
+function getApplicationStatus(app) {
+    return normalizedStatus(app.status);
+}
+
+function getApplicationName(app) {
+    return firstAvailable(
+        app.employeeName,
+        [app.firstName || app.first, app.middleName || app.middle, app.lastName || app.last]
+            .filter(Boolean).join(" "),
+        app.name
+    );
+}
+
+function backfillApplicationEmployeeIDs() {
+    if (!matchedEmployee) return;
+
+    const employeeID = currentEmployeeID();
+    const targetName = normalizeName(employeeFullName(matchedEmployee));
+    const all = loadAllApplications();
+    let changed = false;
+
+    all.forEach(app => {
+        const existingID = getApplicationEmployeeID(app);
+
+        if (existingID) return;
+
+        if (normalizeName(getApplicationName(app)) === targetName) {
+            app.employeeId = employeeID;
+            app.employeeID = employeeID;
+            app.employee_id = employeeID;
+            app.employee = employeeID;
+            changed = true;
+        }
+    });
+
+    if (changed) saveStorage(APPLICATIONS_KEY, all);
+}
+
+function getEmployeeApplications() {
+    const employeeID = currentEmployeeID();
+    if (!employeeID) return [];
+
+    backfillApplicationEmployeeIDs();
+
+    return loadAllApplications().filter(app =>
+        getApplicationEmployeeID(app) === employeeID
+    );
+}
+
+/* ==========================================
+   NOTIFICATION GENERATION FROM STATUS CHANGES
+========================================== */
+
+function getApplicationSnapshotKey(app) {
+    return String(firstAvailable(app.id, app.applicationId, app.referenceNo));
+}
+
+function loadStatusSnapshots() {
+    const value = readStorage(STATUS_SNAPSHOT_KEY, {});
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function getNotificationEmployeeID(notification) {
+    return String(firstAvailable(
+        notification.employeeId,
+        notification.employeeID,
+        notification.employee_id,
+        notification.recipientEmployeeId,
+        notification.userId,
+        notification.employee
+    )).trim();
+}
+
+function createStatusNotification(app, status) {
+    const employeeID = getApplicationEmployeeID(app);
+    const applicationID = getApplicationSnapshotKey(app);
+
+    if (!employeeID || !applicationID) return;
+
+    const allNotifications = readStorage(NOTIFICATIONS_KEY, []);
+    if (!Array.isArray(allNotifications)) return;
+
+    const notificationID = "EMP-STATUS-" + applicationID + "-" + status.toUpperCase();
+
+    const alreadyExists = allNotifications.some(item =>
+        String(item.id) === notificationID
+    );
+
+    if (alreadyExists) return;
+
+    const leaveType = getApplicationType(app);
+    const dates = getApplicationStart(app) + " to " + getApplicationEnd(app);
+
+    const message = status === "Approved"
+        ? "Your " + leaveType + " application (" + applicationID + ") has been approved. Inclusive dates: " + dates + ". The completed Application for Leave is attached."
+        : "Your " + leaveType + " application (" + applicationID + ") has been rejected." +
+          (app.rejectionReason ? " Reason: " + app.rejectionReason : "");
+
+    allNotifications.push({
+        id: notificationID,
+        employeeId: employeeID,
+        employeeID: employeeID,
+        employee_id: employeeID,
+        recipientEmployeeId: employeeID,
+        title: "Leave Application " + status,
+        message: message,
+        applicationId: applicationID,
+        type: "Leave Application Update",
+        status: "Unread",
+        read: false,
+        isRead: false,
+        createdAt: new Date().toISOString(),
+        attachment: status === "Approved"
+            ? {
+                type: "csc-form-6",
+                applicationId: applicationID,
+                fileName: "Application-for-Leave-" + applicationID + ".html",
+                label: "Application for Leave"
+            }
+            : null
+    });
+
+    saveStorage(NOTIFICATIONS_KEY, allNotifications);
+}
+
+function checkApplicationStatusChanges() {
+    const all = loadAllApplications();
+    const snapshots = loadStatusSnapshots();
+    let snapshotsChanged = false;
+
+    all.forEach(app => {
+        const appID = getApplicationSnapshotKey(app);
+        if (!appID) return;
+
+        const employeeID = getApplicationEmployeeID(app);
+        const status = getApplicationStatus(app);
+        const previous = snapshots[appID];
+
+        if (!previous) {
+            snapshots[appID] = {
+                employeeID: employeeID,
+                status: status
+            };
+            snapshotsChanged = true;
+            return;
+        }
+
+        const previousStatus = normalizedStatus(previous.status);
+
+        if (
+            previousStatus === "Pending" &&
+            (status === "Approved" || status === "Rejected") &&
+            employeeID
+        ) {
+            createStatusNotification(app, status);
+        }
+
+        if (
+            previousStatus !== status ||
+            previous.employeeID !== employeeID
+        ) {
+            snapshots[appID] = {
+                employeeID: employeeID,
+                status: status
+            };
+            snapshotsChanged = true;
+        }
+    });
+
+    if (snapshotsChanged) {
+        saveStorage(STATUS_SNAPSHOT_KEY, snapshots);
+    }
+}
+
+/* ==========================================
+   LEAVE BALANCE CALCULATIONS
+========================================== */
+
+function getApprovedLeaveDeduction(employeeID, type) {
+    return loadAllApplications()
+        .filter(app =>
+            getApplicationStatus(app) === "Approved" &&
+            getApplicationEmployeeID(app) === String(employeeID)
+        )
+        .filter(app => {
+            const leaveType = normalizeName(getApplicationType(app));
+
+            if (type === "VL") {
+                return leaveType.includes("vacation") ||
+                    leaveType.includes("mandatory forced");
+            }
+
+            if (type === "SL") {
+                return leaveType.includes("sick");
+            }
+
+            return false;
+        })
+        .reduce((total, app) => {
+            const days = Number(getApplicationDays(app));
+            return total + (Number.isFinite(days) ? days : 0);
+        }, 0);
+}
+
+function getEmployeeBalance(type) {
+    const employeeID = currentEmployeeID();
+    if (!employeeID) return null;
+
+    const record = getEmployeeRecords().find(item =>
+        getEmployeeID(item) === employeeID
+    );
+
+    if (!record) return null;
+
+    let opening = 0;
+    let earned = 0;
+    let recordedUsed = 0;
+
+    if (type === "VL") {
+        opening = Number(firstAvailable(record.vl, 0));
+        earned = Number(firstAvailable(record.earnedVL, 0));
+        recordedUsed = Number(firstAvailable(record.usedVL, 0));
+    }
+
+    if (type === "SL") {
+        opening = Number(firstAvailable(record.sl, 0));
+        earned = Number(firstAvailable(record.earnedSL, 0));
+        recordedUsed = Number(firstAvailable(record.usedSL, 0));
+    }
+
+    if (![opening, earned, recordedUsed].every(Number.isFinite)) {
+        return null;
+    }
+
+    const approvedUsed = getApprovedLeaveDeduction(employeeID, type);
+    const totalUsed = Math.max(recordedUsed, approvedUsed);
+
+    return opening + earned - totalUsed;
+}
+
+function renderBalances() {
+    const vl = getEmployeeBalance("VL");
+    const sl = getEmployeeBalance("SL");
+
+    document.getElementById("dashVL").textContent =
+        vl === null ? "--" : vl.toFixed(2) + " Days";
+
+    document.getElementById("dashSL").textContent =
+        sl === null ? "--" : sl.toFixed(2) + " Days";
+
+    document.getElementById("balanceVL").textContent =
+        vl === null ? "Not yet configured" : vl.toFixed(2) + " Days";
+
+    document.getElementById("balanceSL").textContent =
+        sl === null ? "Not yet configured" : sl.toFixed(2) + " Days";
+}
+
+/* ==========================================
+   APPLICATION FILTERING AND REFRESH
+========================================== */
+
+function refreshEmployeeApplications() {
+    applications = getEmployeeApplications();
+    renderAll();
+    loadEmployeeNotifications();
+}
+
+function renderAll() {
+    renderApplications();
+    renderBalances();
+}
+
+/* ==========================================
+   PAGE NAVIGATION
+========================================== */
+
+function showPage(page, button) {
+    const targetPage = document.getElementById(page);
+    if (!targetPage) return;
+
+    // Display only the requested page.
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.remove("active");
+    });
+    targetPage.classList.add("active");
+
+    const isSettingsPage = page.startsWith("settings");
+
+    // Reset the main sidebar navigation.
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (isSettingsPage) {
+        // Settings is one main sidebar module, regardless of its subpage.
+        const settingsNavButton = document.querySelector(
+            '.nav-item[onclick*="settings"]'
+        );
+        if (settingsNavButton) settingsNavButton.classList.add("active");
+
+        // Open the default Appearance panel when the Settings page loads.
+        if (page === "settings") {
+            openSetting("appearance");
+        }
+    } else if (button) {
+        button.classList.add("active");
+    } else {
+        document.querySelectorAll(".nav-item").forEach(item => {
+            if (item.getAttribute("onclick")?.includes("'" + page + "'")) {
+                item.classList.add("active");
+            }
+        });
+    }
+
+    const titles = {
+        dashboard: "Employee Dashboard",
+        apply: "Application for Leave",
+        applications: "My Applications",
+        calendar: "Leave Calendar",
+        balances: "My Leave Balances",
+        history: "Leave History",
+        profile: "My Profile",
+        settings: "Settings"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[page] || "Employee Portal";
+
+    refreshPortalData();
+
+    if (page === "apply") setDefaultFilingDate();
+    if (page === "calendar") renderCalendar();
+    if (page === "history") renderEmployeeLeaveHistory();
+}
+
+/* ==========================================
+   LEAVE APPLICATION FORM
+========================================== */
+
+function setDefaultFilingDate() {
+    const now = new Date();
+    const filing = document.getElementById("filingDate");
+    if (!filing) return;
+    filing.value = formatDateKey(now);
+    filing.readOnly = true;
+}
+
+document.querySelectorAll('input[name="leaveType"]').forEach(input => {
+    input.addEventListener("change", updateLeaveDetails);
+});
+
+function updateLeaveDetails() {
+    const type = document.querySelector('input[name="leaveType"]:checked')?.value || "";
+
+    [
+        "vacationDetails",
+        "sickDetails",
+        "womenDetails",
+        "studyDetails",
+        "otherLeaveBox"
+    ].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+    });
+
+    if (type === "Vacation Leave" || type === "Special Privilege Leave") {
+        document.getElementById("vacationDetails").classList.remove("hidden");
+    }
+
+    if (type === "Sick Leave") {
+        document.getElementById("sickDetails").classList.remove("hidden");
+    }
+
+    if (type === "Special Leave Benefits for Women") {
+        document.getElementById("womenDetails").classList.remove("hidden");
+    }
+
+    if (type === "Study Leave") {
+        document.getElementById("studyDetails").classList.remove("hidden");
+    }
+
+    if (type === "Others") {
+        document.getElementById("otherLeaveBox").classList.remove("hidden");
+    }
+}
+
+function resetConditionalFields() {
+    updateLeaveDetails();
+    setDefaultFilingDate();
+}
+
+document.getElementById("leaveForm").addEventListener("reset", () => {
+    setTimeout(() => {
+        resetConditionalFields();
+        updateWorkingDaysFromInclusiveDates();
+
+        if (matchedEmployee) {
+            document.getElementById("firstName").value =
+                firstAvailable(matchedEmployee.first, matchedEmployee.firstName);
+
+            document.getElementById("middleName").value =
+                firstAvailable(matchedEmployee.middle, matchedEmployee.middleName);
+
+            document.getElementById("lastName").value =
+                firstAvailable(matchedEmployee.last, matchedEmployee.lastName);
+
+            setMatchedEmployee(matchedEmployee);
+        } else {
+            clearMatchedProfile();
+        }
+    }, 0);
+});
+
+function getCheckedValues(name) {
+    return Array.from(
+        document.querySelectorAll('input[name="' + name + '"]:checked')
+    ).map(input => input.value);
+}
+
+/* ==========================================
+   SUBMIT LEAVE APPLICATION
+========================================== */
+
+
+/* CIVIL SERVICE FORM NO. 6 - PREVIEW AND PRINT */
+let currentLeavePreview = null;
+
+function draftLeaveData() {
+    const employee = matchedEmployee;
+    if (!employee) { alert("Your employee account could not be identified. Please log in again."); return null; }
+    const selected = document.querySelector('input[name="leaveType"]:checked');
+    const type = selected?.value || "";
+    const otherLeave = document.getElementById("otherLeave").value.trim();
+    if (!type) { alert("Please select a leave type before previewing."); return null; }
+    if (type === "Others" && !otherLeave) { alert("Please specify the other leave type."); return null; }
+    const from = document.getElementById("dateFrom").value;
+    const to = document.getElementById("dateTo").value;
+    if (!from || !to) { alert("Please enter the inclusive dates before previewing."); return null; }
+    if (to < from) { alert("The end date cannot be earlier than the start date."); return null; }
+    updateWorkingDaysFromInclusiveDates();
+    const days = Number(document.getElementById("workingDays").value);
+    if (!days) { alert("The selected dates contain no working days. Please review them."); return null; }
+    const commutation = document.querySelector('input[name="commutation"]:checked');
+    if (!commutation) { alert("Please select a commutation option."); return null; }
+    return {
+        office: document.getElementById("office").value,
+        firstName: firstAvailable(employee.first, employee.firstName),
+        middleName: firstAvailable(employee.middle, employee.middleName),
+        lastName: firstAvailable(employee.last, employee.lastName),
+        position: firstAvailable(employee.position),
+        salary: document.getElementById("salary").value,
+        dateFiled: document.getElementById("filingDate").value,
+        leaveType: type === "Others" ? otherLeave : type,
+        selectedLeaveType: type, otherLeave,
+        vacationLocation: document.querySelector('input[name="vacationLocation"]:checked')?.value || "",
+        phLocation: document.getElementById("phLocation").value,
+        abroadLocation: document.getElementById("abroadLocation").value,
+        sickLocation: document.querySelector('input[name="sickLocation"]:checked')?.value || "",
+        hospitalIllness: document.getElementById("hospitalIllness").value,
+        outpatientIllness: document.getElementById("outpatientIllness").value,
+        womenIllness: document.getElementById("womenIllness").value,
+        studyPurpose: getCheckedValues("studyPurpose"),
+        otherPurpose: getCheckedValues("otherPurpose"),
+        dateFrom: from, dateTo: to, workingDays: days, commutation: commutation.value
+    };
+}
+function cscEsc(value) {
+    return escapeHTML(value == null || value === "" ? "" : String(value));
+}
+function cscBox(checked) {
+    return `<span class="csc-box ${checked ? "on" : ""}">${checked ? "✓" : ""}</span>`;
+}
+function cscLine(value, width="") {
+    return `<span class="fill" ${width ? `style="min-width:${width}"` : ""}>${cscEsc(value)}</span>`;
+}
+function buildCscFormHTML(a) {
+    const leaveTypes = [
+      "Vacation Leave","Mandatory / Forced Leave","Sick Leave","Maternity Leave","Paternity Leave",
+      "Special Privilege Leave","Solo Parent Leave","Study Leave","10-Day VAWC Leave",
+      "Rehabilitation Privilege","Special Leave Benefits for Women",
+      "Special Emergency (Calamity) Leave","Adoption Leave"
+    ];
+    const options = leaveTypes.map(t => `<div class="opt">${cscBox(a.leaveType===t)}<span>${t}</span></div>`).join("") +
+      `<div class="opt">${cscBox(a.selectedLeaveType==="Others")}<span>Others: ${cscEsc(a.otherLeave)}</span></div>`;
+    const selectedList = values => (values || []).map(v => `<div class="opt">${cscBox(true)}<span>${cscEsc(v)}</span></div>`).join("");
+    return `
+      <div class="csc-top"><div>Civil Service Form No. 6<br>Revised 2020</div><div class="csc-stamp">Stamp of Date of Receipt:<br><b>________________________</b></div></div>
+      <div class="csc-head"><div class="ph-seal"></div><div class="agency">Republic of the Philippines<br><b class="dept">DEPARTMENT OF TRADE AND INDUSTRY</b><br>361 Sen. Gil Puyat Avenue, Brgy. Bel-air, Makati City 1200</div><div class="dti-logo"><b>DTI</b><small>PHILIPPINES</small></div></div>
+      <h1>APPLICATION FOR LEAVE</h1>
+      <table class="csc">
+        <tr><td colspan="2"><div class="lbl">1. OFFICE/DEPARTMENT</div><div class="val">${cscEsc(a.office)}</div></td>
+        <td colspan="4"><div class="lbl">2. NAME :</div><div class="name-row"><div><b>${cscEsc(a.lastName)}</b><span>(Last)</span></div><div><b>${cscEsc(a.firstName)}</b><span>(First)</span></div><div><b>${cscEsc(a.middleName)}</b><span>(Middle)</span></div></div></td></tr>
+        <tr><td colspan="2"><div class="lbl">3. DATE OF FILING</div><div class="val">${cscEsc(a.dateFiled)}</div></td><td colspan="2"><div class="lbl">4. POSITION</div><div class="val">${cscEsc(a.position)}</div></td><td colspan="2"><div class="lbl">5. SALARY</div><div class="val">${cscEsc(a.salary)}</div></td></tr>
+        <tr><td colspan="6" class="center">6. DETAILS OF APPLICATION</td></tr>
+        <tr><td colspan="3"><div class="lbl">6.A TYPE OF LEAVE TO BE AVAILED OF</div>${options}</td>
+        <td colspan="3"><div class="lbl">6.B DETAILS OF LEAVE</div>
+          <div class="group-title">In case of Vacation/Special Privilege Leave:</div>
+          <div class="opt">${cscBox(a.vacationLocation==="Within the Philippines")}<span>Within the Philippines ${cscLine(a.phLocation,"130px")}</span></div>
+          <div class="opt">${cscBox(a.vacationLocation==="Abroad")}<span>Abroad (Specify) ${cscLine(a.abroadLocation,"145px")}</span></div>
+          <div class="group-title">In case of Sick Leave:</div>
+          <div class="opt">${cscBox(a.sickLocation==="In Hospital")}<span>In Hospital (Specify Illness) ${cscLine(a.hospitalIllness,"90px")}</span></div>
+          <div class="opt">${cscBox(a.sickLocation==="Out Patient")}<span>Out Patient (Specify Illness) ${cscLine(a.outpatientIllness,"95px")}</span></div>
+          <div class="group-title">In case of Special Leave Benefits for Women:</div><div>${cscLine(a.womenIllness,"200px")}</div>
+          <div class="group-title">In case of Study Leave:</div>${selectedList(a.studyPurpose)}
+          <div class="group-title">Other purpose:</div>${selectedList(a.otherPurpose)}
+        </td></tr>
+        <tr><td colspan="3"><div class="lbl">6.C NUMBER OF WORKING DAYS APPLIED FOR</div><div class="days-applied">${cscEsc(a.workingDays)}</div><div class="lbl">INCLUSIVE DATES</div><div class="val">${cscEsc(a.dateFrom)} to ${cscEsc(a.dateTo)}</div><div class="sign"><span class="sign-name">&nbsp;</span><div class="sign-role">(Signature of Applicant)</div></div></td>
+        <td colspan="3"><div class="lbl">6.D COMMUTATION</div><div class="opt">${cscBox(a.commutation==="Not Requested")}<span>Not Requested</span></div><div class="opt">${cscBox(a.commutation==="Requested")}<span>Requested</span></div></td></tr>
+        <tr><td colspan="6" class="center">7. DETAILS OF ACTION ON APPLICATION</td></tr>
+        <tr><td colspan="3"><div class="lbl">7.A CERTIFICATION OF LEAVE CREDITS</div><div class="asof">As of ${cscLine(a.hrCreditAsOf)}</div><table class="credits"><tr><th></th><th>Vacation Leave</th><th>Sick Leave</th></tr><tr><td>Total Earned</td><td>${cscEsc(a.hrVacationEarned)}</td><td>${cscEsc(a.hrSickEarned)}</td></tr><tr><td>Less this application</td><td>${cscEsc(a.hrVacationLess)}</td><td>${cscEsc(a.hrSickLess)}</td></tr><tr><td>Balance</td><td>${cscEsc(a.hrVacationBalance)}</td><td>${cscEsc(a.hrSickBalance)}</td></tr></table><div class="sign"><span class="sign-name">${cscEsc(a.hrAuthorizedOfficer)}</span><div class="sign-role">(Authorized Officer)</div></div></td>
+        <td colspan="3"><div class="lbl">7.B RECOMMENDATION</div><div class="opt">${cscBox(a.hrRecommendation==="For approval" || a.hrRecommendation==="Approved")}<span>For approval</span></div><div class="opt">${cscBox(a.hrRecommendation==="For disapproval" || a.hrRecommendation==="Disapproved")}<span>For disapproval due to ${cscEsc(a.hrDisapprovalReason)}</span></div><div class="disapproval">${cscEsc(a.hrDisapprovalReason)}</div><div class="sign"><span class="sign-name">${cscEsc(a.hrAuthorizedOfficer)}</span><div class="sign-role">(Authorized Officer)</div></div></td></tr>
+        <tr><td colspan="3"><div class="lbl">7.C APPROVED FOR:</div><div>${cscEsc(a.hrApprovedWithPay || "_______")} days with pay</div><div>${cscEsc(a.hrApprovedWithoutPay || "_______")} days without pay</div><div>${cscEsc(a.hrApprovedOthers || "_______")} others (Specify)</div><div class="sign"><span class="sign-name">${cscEsc(a.hrApprovingOfficial)}</span><div class="sign-role">(Authorized Official)</div></div></td>
+        <td colspan="3"><div class="lbl">7.D DISAPPROVED DUE TO:</div><div class="disapproval">${cscEsc(a.hrDisapprovalReason)}</div><div class="disapproval">____________________________________________</div><div class="sign"><span class="sign-name">${cscEsc(a.hrApprovingOfficial)}</span><div class="sign-role">(Authorized Official)</div></div></td></tr>
+      </table>`;
+}
+
+function savedApplicationToCscData(app) {
+    const hr = app.hrProcessing || app.hr || app.processing || {};
+    const pick = (...values) => values.find(v => v !== undefined && v !== null && v !== "") ?? "";
+    const bool = (...values) => values.some(v => v === true || v === "true" || v === "Yes");
+    const asArray = value => Array.isArray(value) ? value : (value ? [value] : []);
+    const selected = pick(app.selectedLeaveType, app.leaveType, app.type);
+    return {
+        office: pick(app.office, app.department),
+        firstName: pick(app.firstName, app.first, app.employeeFirstName),
+        middleName: pick(app.middleName, app.middle),
+        lastName: pick(app.lastName, app.last),
+        position: pick(app.position),
+        salary: pick(app.salary),
+        dateFiled: pick(app.dateFiled, app.filingDate, app.createdAt, app.submittedAt),
+        leaveType: pick(app.leaveType, app.type, selected),
+        selectedLeaveType: selected,
+        otherLeave: pick(app.otherLeave),
+        vacationLocation: pick(app.vacationLocation),
+        phLocation: pick(app.phLocation, app.withinPhilippines, app.locationPhilippines),
+        abroadLocation: pick(app.abroadLocation, app.locationAbroad),
+        sickLocation: pick(app.sickLocation),
+        hospitalIllness: pick(app.hospitalIllness, app.inHospitalIllness),
+        outpatientIllness: pick(app.outpatientIllness, app.outPatientIllness),
+        womenIllness: pick(app.womenIllness),
+        studyPurpose: asArray(app.studyPurpose),
+        otherPurpose: asArray(app.otherPurpose),
+        dateFrom: getApplicationStart(app),
+        dateTo: getApplicationEnd(app),
+        workingDays: getApplicationDays(app),
+        commutation: pick(app.commutation),
+        hrProcessing: hr,
+        hrApproved: bool(hr.approved, hr.isApproved),
+        hrRecommendation: pick(hr.recommendation, hr.recommendationText),
+        hrDisapprovalReason: pick(hr.disapprovalReason, hr.reason, app.rejectionReason),
+        hrApprovedWithPay: pick(hr.daysWithPay, hr.approvedWithPay),
+        hrApprovedWithoutPay: pick(hr.daysWithoutPay, hr.approvedWithoutPay),
+        hrApprovedOthers: pick(hr.others, hr.otherSpecification),
+        hrCreditAsOf: pick(hr.asOf, hr.creditAsOf),
+        hrVacationEarned: pick(hr.vacationEarned, hr.vacationTotalEarned),
+        hrVacationLess: pick(hr.vacationLess, hr.vacationLessThisApplication),
+        hrVacationBalance: pick(hr.vacationBalance),
+        hrSickEarned: pick(hr.sickEarned, hr.sickTotalEarned),
+        hrSickLess: pick(hr.sickLess, hr.sickLessThisApplication),
+        hrSickBalance: pick(hr.sickBalance),
+        hrAuthorizedOfficer: pick(hr.authorizedOfficer, hr.officerName),
+        hrApprovingOfficial: pick(hr.approvingOfficial, hr.approvedBy)
+    };
+}
+
+function openLeaveForm(applicationID) {
+    const app = loadAllApplications().find(item =>
+        String(item.id) === String(applicationID) &&
+        getApplicationEmployeeID(item) === currentEmployeeID()
+    );
+    if (!app) {
+        alert("This application could not be found in your records.");
+        return;
+    }
+
+    currentLeavePreview = savedApplicationToCscData(app);
+    document.getElementById("leaveFormSheet").innerHTML = buildCscFormHTML(currentLeavePreview);
+    document.getElementById("formViewerTitle").textContent =
+        "Application for Leave — " + String(app.id);
+    document.getElementById("formViewerFile").textContent =
+        "Civil Service Form No. 6 (Revised 2020) · " + getApplicationStatus(app);
+    document.getElementById("formViewer").classList.add("show");
+    document.getElementById("formViewer").setAttribute("aria-hidden", "false");
+    document.body.classList.add("form-open");
+}
+
+function printSavedLeaveApplication(applicationID) {
+    openLeaveForm(applicationID);
+    if (!currentLeavePreview) return;
+    document.body.classList.add("printing-leave-form");
+    window.print();
+}
+
+function previewLeaveApplication() {
+    const data = draftLeaveData();
+    if (!data) return;
+    currentLeavePreview = data;
+    document.getElementById("leaveFormSheet").innerHTML = buildCscFormHTML(data);
+    document.getElementById("formViewerTitle").textContent = "Application for Leave — Preview";
+    document.getElementById("formViewerFile").textContent = "Civil Service Form No. 6 (Revised 2020)";
+    document.getElementById("formViewer").classList.add("show");
+    document.getElementById("formViewer").setAttribute("aria-hidden","false");
+    document.body.classList.add("form-open");
+}
+function closeLeavePreview() {
+    document.getElementById("formViewer").classList.remove("show");
+    document.getElementById("formViewer").setAttribute("aria-hidden","true");
+    document.body.classList.remove("form-open");
+}
+function printDraftLeaveApplication() {
+    if (!currentLeavePreview) {
+        const data = draftLeaveData();
+        if (!data) return;
+        currentLeavePreview = data;
+        document.getElementById("leaveFormSheet").innerHTML = buildCscFormHTML(data);
+    } else {
+        // Refresh the preview so the printed copy always reflects the latest form entries.
+        const refreshed = draftLeaveData();
+        if (!refreshed) return;
+        currentLeavePreview = refreshed;
+        document.getElementById("leaveFormSheet").innerHTML = buildCscFormHTML(refreshed);
+    }
+    document.getElementById("formViewer").classList.add("show");
+    document.body.classList.add("printing-leave-form");
+    window.print();
+}
+
+document.getElementById("leaveForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const matched = matchEmployeeByName();
+
+    if (!matched) {
+        alert("Your name must match exactly one active employee record in Admin Dashboard → Employee Management before you can submit.");
+        return;
+    }
+
+    const selected = document.querySelector('input[name="leaveType"]:checked');
+
+    if (!selected) {
+        alert("Please select a leave type.");
+        return;
+    }
+
+    const type = selected.value;
+    const from = document.getElementById("dateFrom").value;
+    const to = document.getElementById("dateTo").value;
+
+    if (!from || !to) {
+        alert("Please enter the inclusive dates.");
+        return;
+    }
+
+    if (to < from) {
+        alert("The end date cannot be earlier than the start date.");
+        return;
+    }
+
+    updateWorkingDaysFromInclusiveDates();
+    const days = Number(document.getElementById("workingDays").value);
+
+    if (!Number.isFinite(days) || days <= 0) {
+        alert("The selected inclusive dates contain no working days after excluding weekends and listed holidays. Please review your dates.");
+        return;
+    }
+
+    const commutation = document.querySelector('input[name="commutation"]:checked');
+
+    if (!commutation) {
+        alert("Please select a commutation option.");
+        return;
+    }
+
+    const otherLeave = document.getElementById("otherLeave").value.trim();
+
+    if (type === "Others" && !otherLeave) {
+        alert("Please specify the other leave type.");
+        return;
+    }
+
+    const employeeID = currentEmployeeID();
+    const employeeName = employeeFullName(matched);
+
+    if (!employeeID) {
+        alert("Unable to identify your Employee ID. Please check your employee record.");
+        return;
+    }
+
+    if (!document.getElementById("filingDate").value) setDefaultFilingDate();
+
+    const application = {
+        id: "LV-" + Date.now(),
+
+        employeeId: employeeID,
+        employeeID: employeeID,
+        employee_id: employeeID,
+        employee: employeeID,
+
+        employeeName: employeeName,
+
+        first: firstAvailable(matched.first, matched.firstName),
+        middle: firstAvailable(matched.middle, matched.middleName),
+        last: firstAvailable(matched.last, matched.lastName),
+
+        firstName: firstAvailable(matched.first, matched.firstName),
+        middleName: firstAvailable(matched.middle, matched.middleName),
+        lastName: firstAvailable(matched.last, matched.lastName),
+
+        office: firstAvailable(matched.office, matched.department, matched.division),
+        position: firstAvailable(matched.position),
+        salary: document.getElementById("salary").value,
+
+        dateFiled: document.getElementById("filingDate").value,
+
+        leaveType: type === "Others" ? otherLeave : type,
+        type: type === "Others" ? otherLeave : type,
+        selectedLeaveType: type,
+        otherLeave: otherLeave,
+
+        vacationLocation:
+            document.querySelector('input[name="vacationLocation"]:checked')?.value || "",
+
+        phLocation: document.getElementById("phLocation").value,
+        abroadLocation: document.getElementById("abroadLocation").value,
+
+        sickLocation:
+            document.querySelector('input[name="sickLocation"]:checked')?.value || "",
+
+        hospitalIllness: document.getElementById("hospitalIllness").value,
+        outpatientIllness: document.getElementById("outpatientIllness").value,
+        womenIllness: document.getElementById("womenIllness").value,
+
+        studyPurpose: getCheckedValues("studyPurpose"),
+        otherPurpose: getCheckedValues("otherPurpose"),
+
+        dateFrom: from,
+        dateTo: to,
+        start: from,
+        end: to,
+
+        workingDays: days,
+        days: days,
+
+        commutation: commutation.value,
+
+        status: "Pending",
+        rejectionReason: "",
+        hrProcessing: null,
+
+        submittedAt: new Date().toISOString()
+    };
+
+    const allApplications = loadAllApplications();
+    allApplications.push(application);
+
+    try {
+        saveStorage(APPLICATIONS_KEY, allApplications);
+
+        const snapshots = loadStatusSnapshots();
+        snapshots[application.id] = {
+            employeeID: employeeID,
+            status: "Pending"
+        };
+        saveStorage(STATUS_SNAPSHOT_KEY, snapshots);
+
+    } catch (error) {
+        console.error("Application save error:", error);
+        alert("Unable to save your application. Please check browser storage.");
+        return;
+    }
+
+    matchedEmployee = matched;
+    sessionStorage.setItem(SESSION_EMPLOYEE_KEY, employeeID);
+
+    refreshPortalData();
+
+    alert(
+        "Your leave application has been submitted successfully.\n\n" +
+        "Application Number: " + application.id + "\n" +
+        "Employee: " + employeeName + "\n" +
+        "Employee ID: " + employeeID + "\n" +
+        "Status: Pending"
+    );
+
+    const savedEmployee = matched;
+
+    this.reset();
+
+    matchedEmployee = savedEmployee;
+
+    document.getElementById("firstName").value =
+        firstAvailable(savedEmployee.first, savedEmployee.firstName);
+
+    document.getElementById("middleName").value =
+        firstAvailable(savedEmployee.middle, savedEmployee.middleName);
+
+    document.getElementById("lastName").value =
+        firstAvailable(savedEmployee.last, savedEmployee.lastName);
+
+    setMatchedEmployee(savedEmployee);
+    showPage("applications");
+});
+
+/* ==========================================
+   APPLICATIONS AND LEAVE HISTORY
+========================================== */
+
+function canPrint(app) {
+    return ["Approved", "Rejected"].includes(getApplicationStatus(app));
+}
+
+function printAction(app) {
+    const id = escapeHTML(app.id);
+    return `
+      <div class="application-action-icons">
+        <button type="button" class="icon-action view-action"
+          title="View application" aria-label="View application"
+          onclick="openLeaveForm('${id}')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" class="icon-action print-action"
+          title="Print application" aria-label="Print application"
+          onclick="printSavedLeaveApplication('${id}')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg>
+        </button>
+      </div>`;
+}
+
+function statusHTML(app) {
+    const status = getApplicationStatus(app);
+    return `<span class="status ${status}">${status}</span>`;
+}
+
+function renderApplications() {
+    const sorted = applications.slice().sort((a, b) =>
+        new Date(getApplicationDateFiled(b) || b.submittedAt || 0) -
+        new Date(getApplicationDateFiled(a) || a.submittedAt || 0)
+    );
+
+    document.getElementById("applicationTable").innerHTML =
+        sorted.map(app => `
+            <tr>
+                <td>${escapeHTML(app.id)}</td>
+                <td>${escapeHTML(getApplicationType(app))}</td>
+                <td>${escapeHTML(getApplicationDateFiled(app))}</td>
+                <td>${escapeHTML(getApplicationStart(app))} to ${escapeHTML(getApplicationEnd(app))}</td>
+                <td>${escapeHTML(getApplicationDays(app))}</td>
+                <td>${statusHTML(app)}</td>
+                <td>${printAction(app)}</td>
+            </tr>
+        `).join("") || '<tr><td colspan="7" class="empty">No leave applications submitted yet.</td></tr>';
+
+    document.getElementById("dashboardTable").innerHTML =
+        sorted.slice(0, 5).map(app => `
+            <tr>
+                <td>${escapeHTML(app.id)}</td>
+                <td>${escapeHTML(getApplicationType(app))}</td>
+                <td>${escapeHTML(getApplicationDateFiled(app))}</td>
+                <td>${escapeHTML(getApplicationStart(app))} to ${escapeHTML(getApplicationEnd(app))}</td>
+                <td>${statusHTML(app)}</td>
+            </tr>
+        `).join("") || '<tr><td colspan="5" class="empty">No recent applications.</td></tr>';
+
+    document.getElementById("dashPending").textContent =
+        applications.filter(app => getApplicationStatus(app) === "Pending").length;
+
+    renderEmployeeLeaveHistory();
+}
+
+
+/* ==========================================
+   EMPLOYEE-ONLY LEAVE HISTORY TRACKER
+   Reads the shared Admin applications storage,
+   but strictly filters it to the signed-in employee.
+========================================== */
+
+const EMPLOYEE_HISTORY_COLORS = {
+    "Vacation Leave": {code:"VL", color:"#E58BAA"},
+    "Mandatory / Forced Leave": {code:"FL", color:"#E7A64B"},
+    "Mandatory/Forced Leave": {code:"FL", color:"#E7A64B"},
+    "Sick Leave": {code:"SL", color:"#8997A4"},
+    "Maternity Leave": {code:"ML", color:"#B64D88"},
+    "Paternity Leave": {code:"PL", color:"#4C91CF"},
+    "Special Privilege Leave": {code:"SPL", color:"#55A46D"},
+    "Solo Parent Leave": {code:"SoPL", color:"#8C70C5"},
+    "Study Leave": {code:"STL", color:"#D0A33A"},
+    "10-Day VAWC Leave": {code:"VAWC", color:"#D85B4D"},
+    "Rehabilitation Privilege": {code:"RL", color:"#4EA9A2"},
+    "Special Leave Benefits for Women": {code:"SLBW", color:"#C36B52"},
+    "Special Emergency (Calamity) Leave": {code:"SEL", color:"#B83E4D"},
+    "Adoption Leave": {code:"AL", color:"#6D8DBA"},
+    "Wellness Leave": {code:"WL", color:"#789B45"},
+    "Other": {code:"OTH", color:"#687887"},
+    "Others": {code:"OTH", color:"#687887"}
+};
+
+function employeeHistoryMonthValue() {
+    const input = document.getElementById("employeeHistoryMonth");
+    if (input && input.value) return input.value;
+    const now = new Date();
+    return now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+}
+
+function getEmployeeHistoryApplications() {
+    const employeeID = currentEmployeeID();
+    if (!employeeID) return [];
+
+    // Read from the same shared storage used by the Admin Dashboard,
+    // then enforce the current employee ID before rendering or exporting.
+    return loadAllApplications().filter(app =>
+        getApplicationEmployeeID(app) === String(employeeID) &&
+        ["Approved", "Rejected"].includes(getApplicationStatus(app))
+    );
+}
+
+function getEmployeeHistoryTypeInfo(type) {
+    const exact = EMPLOYEE_HISTORY_COLORS[String(type || "").trim()];
+    if (exact) return exact;
+    const normalized = String(type || "").toLowerCase();
+    const match = Object.keys(EMPLOYEE_HISTORY_COLORS).find(key => key.toLowerCase() === normalized);
+    return match ? EMPLOYEE_HISTORY_COLORS[match] : EMPLOYEE_HISTORY_COLORS.Other;
+}
+
+function renderEmployeeHistoryLegend() {
+    const target = document.getElementById("employeeHistoryLegend");
+    if (!target) return;
+    const legendOrder = [
+        "Vacation Leave", "Mandatory / Forced Leave", "Sick Leave", "Maternity Leave",
+        "Paternity Leave", "Special Privilege Leave", "Solo Parent Leave", "Study Leave",
+        "10-Day VAWC Leave", "Rehabilitation Privilege", "Special Leave Benefits for Women",
+        "Special Emergency (Calamity) Leave", "Adoption Leave", "Wellness Leave", "Other"
+    ];
+    target.innerHTML = '<span class="history-legend-title">LEAVE TYPE LEGEND</span>' +
+        legendOrder.map(type => {
+            const info = getEmployeeHistoryTypeInfo(type);
+            return `<span class="history-legend-item"><i class="history-legend-swatch" style="background:${info.color}"></i><b>${info.code}</b> ${escapeHTML(type)}</span>`;
+        }).join("");
+}
+
+function renderEmployeeLeaveHistory() {
+    const tracker = document.getElementById("employeeHistoryTracker");
+    if (!tracker) return;
+
+    const monthValue = employeeHistoryMonthValue();
+    const parts = monthValue.split("-").map(Number);
+    const year = parts[0];
+    const monthIndex = parts[1] - 1;
+    if (!year || monthIndex < 0 || monthIndex > 11) return;
+
+    const monthStart = new Date(year, monthIndex, 1);
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    const monthLabel = monthStart.toLocaleDateString("en-US", {month:"long", year:"numeric"});
+    document.getElementById("employeeHistoryMonthTitle").textContent = monthLabel + " Leave Tracker";
+
+    const monthInput = document.getElementById("employeeHistoryMonth");
+    if (monthInput && monthInput.value !== monthValue) monthInput.value = monthValue;
+
+    renderEmployeeHistoryLegend();
+
+    const employeeID = currentEmployeeID();
+    const employee = matchedEmployee;
+    const employeeName = employee ? employeeFullName(employee) : "Employee not matched";
+    const records = getEmployeeHistoryApplications();
+    const monthFirstKey = `${year}-${String(monthIndex+1).padStart(2,"0")}-01`;
+    const monthLastKey = `${year}-${String(monthIndex+1).padStart(2,"0")}-${String(daysInMonth).padStart(2,"0")}`;
+    const visibleRecords = records.filter(app => {
+        const start = String(getApplicationStart(app) || "").slice(0,10);
+        const end = String(getApplicationEnd(app) || start).slice(0,10);
+        return start && end && start <= monthLastKey && end >= monthFirstKey;
+    });
+
+    const approved = visibleRecords.filter(app => getApplicationStatus(app) === "Approved");
+    const rejected = visibleRecords.filter(app => getApplicationStatus(app) === "Rejected");
+    const occupiedDays = new Set();
+    visibleRecords.forEach(app => {
+        const start = String(getApplicationStart(app) || "").slice(0,10);
+        const end = String(getApplicationEnd(app) || start).slice(0,10);
+        const from = start < monthFirstKey ? monthFirstKey : start;
+        const to = end > monthLastKey ? monthLastKey : end;
+        const cursor = parseDateLocal(from);
+        const last = parseDateLocal(to);
+        if (!cursor || !last) return;
+        while (cursor <= last) {
+            occupiedDays.add(formatDateKey(cursor));
+            cursor.setDate(cursor.getDate()+1);
+        }
+    });
+
+    document.getElementById("employeeHistoryApproved").textContent = approved.length;
+    document.getElementById("employeeHistoryRejected").textContent = rejected.length;
+    document.getElementById("employeeHistoryDays").textContent = occupiedDays.size;
+
+    if (!employeeID) {
+        tracker.innerHTML = '<div class="history-empty">Your employee profile is not currently matched. Please sign in or match your employee record first.</div>';
+        return;
+    }
+
+    const weekdays = Array.from({length:daysInMonth}, (_, index) =>
+        new Date(year, monthIndex, index+1).toLocaleDateString("en-US", {weekday:"short"})
+    );
+    const dayHead = weekdays.map(day => `<th class="history-weekday">${day}</th>`).join("");
+    const dateHead = Array.from({length:daysInMonth}, (_, index) =>
+        `<th class="history-date">${index+1}</th>`
+    ).join("");
+
+    const todayKey = formatDateKey(new Date());
+    let cells = "";
+    for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${String(monthIndex+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const date = new Date(year, monthIndex, day);
+        const weekend = date.getDay() === 0 || date.getDay() === 6;
+        const dayRecords = visibleRecords.filter(app => {
+            const start = String(getApplicationStart(app) || "").slice(0,10);
+            const end = String(getApplicationEnd(app) || start).slice(0,10);
+            return start && end && key >= start && key <= end;
+        });
+        const entries = dayRecords.map(app => {
+            const info = getEmployeeHistoryTypeInfo(getApplicationType(app));
+            const status = getApplicationStatus(app);
+            const title = `${getApplicationType(app)} | ${getApplicationStart(app)} to ${getApplicationEnd(app)} | ${status} | Application: ${app.id || "—"}`;
+            return `<span class="history-entry ${status.toLowerCase()}" title="${escapeHTML(title)}" style="background:${info.color}">${info.code}</span>`;
+        }).join("");
+        cells += `<td class="history-day-cell ${weekend ? "weekend" : ""} ${key === todayKey ? "today" : ""}">${entries}</td>`;
+    }
+
+    tracker.innerHTML = `
+      <table class="history-tracker">
+       <thead>
+        <tr>
+         <th class="history-id-col" rowspan="3">ID NO.</th>
+         <th class="history-name-col" rowspan="3">EMPLOYEE NAME</th>
+         <th class="history-month-head" colspan="${daysInMonth}">${escapeHTML(monthLabel)}</th>
+        </tr>
+        <tr>${dayHead}</tr>
+        <tr>${dateHead}</tr>
+       </thead>
+       <tbody>
+        <tr>
+         <td class="history-id-col history-id-value">${escapeHTML(employeeID)}</td>
+         <td class="history-name-col history-employee-value">${escapeHTML(employeeName)}</td>
+         ${cells}
+        </tr>
+       </tbody>
+      </table>`;
+}
+
+function changeEmployeeHistoryMonth(amount) {
+    const [year, month] = employeeHistoryMonthValue().split("-").map(Number);
+    const next = new Date(year, month - 1 + amount, 1);
+    document.getElementById("employeeHistoryMonth").value =
+        `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}`;
+    renderEmployeeLeaveHistory();
+}
+
+function goToEmployeeHistoryCurrentMonth() {
+    const now = new Date();
+    document.getElementById("employeeHistoryMonth").value =
+        `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+    renderEmployeeLeaveHistory();
+}
+
+function downloadEmployeeLeaveHistory() {
+    const employeeID = currentEmployeeID();
+    if (!employeeID) {
+        alert("Your employee profile is not matched. Unable to download leave history.");
+        return;
+    }
+    const monthValue = employeeHistoryMonthValue();
+    const records = getEmployeeHistoryApplications().filter(app => {
+        const [year, month] = monthValue.split("-").map(Number);
+        const lastDay = new Date(year, month, 0).getDate();
+        const first = `${year}-${String(month).padStart(2,"0")}-01`;
+        const last = `${year}-${String(month).padStart(2,"0")}-${String(lastDay).padStart(2,"0")}`;
+        const start = String(getApplicationStart(app) || "").slice(0,10);
+        const end = String(getApplicationEnd(app) || start).slice(0,10);
+        return start && end && start <= last && end >= first;
+    });
+    const rows = [
+        ["Employee ID", "Employee Name", "Application No.", "Leave Type", "Date Filed", "Start Date", "End Date", "Working Days", "Status"]
+    ];
+    records.forEach(app => rows.push([
+        employeeID,
+        employeeFullName(matchedEmployee),
+        app.id || "",
+        getApplicationType(app),
+        getApplicationDateFiled(app),
+        getApplicationStart(app),
+        getApplicationEnd(app),
+        getApplicationDays(app),
+        getApplicationStatus(app)
+    ]));
+    const csv = rows.map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `My_Leave_History_${monthValue}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function printEmployeeLeaveHistory() {
+    if (!currentEmployeeID()) {
+        alert("Your employee profile is not matched. Unable to print leave history.");
+        return;
+    }
+    renderEmployeeLeaveHistory();
+    document.body.classList.add("printing-employee-history");
+    window.print();
+    setTimeout(() => document.body.classList.remove("printing-employee-history"), 500);
+}
+
+
+/* ==========================================
+   LEAVE CALENDAR
+========================================== */
+
+let calendarDate = new Date();
+let selectedCalendarDate = new Date();
+
+function formatDateKey(date) {
+    return date.getFullYear() + "-" +
+        String(date.getMonth() + 1).padStart(2, "0") + "-" +
+        String(date.getDate()).padStart(2, "0");
+}
+
+function parseDateLocal(value) {
+    if (!value) return null;
+
+    const parts = String(value).slice(0, 10).split("-").map(Number);
+
+    if (parts.length === 3 && parts.every(Number.isFinite)) {
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getActiveEmployees() {
+    return getEmployeeRecords().filter(isActiveEmployee);
+}
+
+function getApprovedApplications() {
+    return loadAllApplications().filter(app =>
+        getApplicationStatus(app) === "Approved"
+    );
+}
+
+function getApprovedLeavesForDate(key) {
+    return getApprovedApplications().filter(app => {
+        const start = getApplicationStart(app);
+        const end = getApplicationEnd(app);
+        return start && end &&
+            key >= String(start).slice(0, 10) &&
+            key <= String(end).slice(0, 10) &&
+            !getHolidayForDate(key);
+    });
+}
+
+/* Philippine national holidays based on Proclamation No. 1006 for 2026. */
+const PHILIPPINE_HOLIDAYS = {
+    2026: [
+        {date:"2026-01-01",name:"New Year's Day",type:"Regular Holiday"},
+        {date:"2026-02-17",name:"Chinese New Year",type:"Additional Special Non-Working Day"},
+        {date:"2026-02-25",name:"EDSA People Power Revolution Anniversary",type:"Special Working Day"},
+        {date:"2026-04-02",name:"Maundy Thursday",type:"Regular Holiday"},
+        {date:"2026-04-03",name:"Good Friday",type:"Regular Holiday"},
+        {date:"2026-04-04",name:"Black Saturday",type:"Additional Special Non-Working Day"},
+        {date:"2026-04-09",name:"Araw ng Kagitingan",type:"Regular Holiday"},
+        {date:"2026-05-01",name:"Labor Day",type:"Regular Holiday"},
+        {date:"2026-06-12",name:"Independence Day",type:"Regular Holiday"},
+        {date:"2026-08-21",name:"Ninoy Aquino Day",type:"Special Non-Working Day"},
+        {date:"2026-08-31",name:"National Heroes Day",type:"Regular Holiday"},
+        {date:"2026-11-01",name:"All Saints' Day",type:"Special Non-Working Day"},
+        {date:"2026-11-02",name:"All Souls' Day",type:"Additional Special Non-Working Day"},
+        {date:"2026-11-30",name:"Bonifacio Day",type:"Regular Holiday"},
+        {date:"2026-12-08",name:"Feast of the Immaculate Conception of Mary",type:"Special Non-Working Day"},
+        {date:"2026-12-24",name:"Christmas Eve",type:"Additional Special Non-Working Day"},
+        {date:"2026-12-25",name:"Christmas Day",type:"Regular Holiday"},
+        {date:"2026-12-30",name:"Rizal Day",type:"Regular Holiday"},
+        {date:"2026-12-31",name:"Last Day of the Year",type:"Special Non-Working Day"}
+    ]
+};
+
+function getHolidayForDate(key) {
+    const year = Number(String(key).slice(0,4));
+    return (PHILIPPINE_HOLIDAYS[year] || []).find(item => item.date === key) || null;
+}
+
+function calculateWorkingDays(from, to) {
+    if (!from || !to || to < from) return "";
+    const start = parseDateLocal(from), end = parseDateLocal(to);
+    if (!start || !end) return "";
+    let count = 0;
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const key = formatDateKey(d);
+        const weekday = d.getDay();
+        if (weekday !== 0 && weekday !== 6 && !getHolidayForDate(key)) count++;
+    }
+    return count;
+}
+
+function updateWorkingDaysFromInclusiveDates() {
+    const from = document.getElementById("dateFrom")?.value || "";
+    const to = document.getElementById("dateTo")?.value || "";
+    const days = document.getElementById("workingDays");
+    if (days) days.value = calculateWorkingDays(from, to);
+}
+
+document.getElementById("dateFrom")?.addEventListener("change", updateWorkingDaysFromInclusiveDates);
+document.getElementById("dateTo")?.addEventListener("change", updateWorkingDaysFromInclusiveDates);
+
+function getApplicationReasonText(app) {
+    const values = [];
+    const add = value => {
+        if (Array.isArray(value)) value.forEach(add);
+        else if (value !== undefined && value !== null && String(value).trim()) values.push(String(value).trim());
+    };
+
+    add(firstAvailable(app.reasonForLeave, app.leaveReason, app.reason, app.purpose, app.remarks));
+    add(app.vacationLocation);
+    add(app.phLocation);
+    add(app.abroadLocation);
+    add(app.sickLocation);
+    add(app.hospitalIllness);
+    add(app.outpatientIllness);
+    add(app.womenIllness);
+    add(app.studyPurpose);
+    add(app.otherPurpose);
+
+    return [...new Set(values)].join(" • ") || "No additional reason provided";
+}
+
+function getEmployeeNameFromRecord(id) {
+    const record = getEmployeeRecords().find(employee =>
+        getEmployeeID(employee) === String(id)
+    );
+    return record ? employeeFullName(record) : "Employee record not found";
+}
+
+function renderHolidayList() {
+    const year = calendarDate.getFullYear();
+    const list = document.getElementById("holidayList");
+    const title = document.getElementById("holidayListTitle");
+    if (!list || !title) return;
+
+    title.textContent = `Philippine Holidays · ${year}`;
+    const holidays = PHILIPPINE_HOLIDAYS[year] || [];
+
+    list.innerHTML = holidays.length
+        ? holidays.map(holiday => {
+            const date = new Date(holiday.date + "T00:00:00");
+            const dateLabel = date.toLocaleDateString("en-PH", {month:"short",day:"numeric"});
+            return `
+                <div class="holiday-list-item">
+                    <span class="holiday-date">${escapeHTML(dateLabel)}</span>
+                    <span class="holiday-copy">
+                        <strong>${escapeHTML(holiday.name)}</strong>
+                        <small>${escapeHTML(holiday.type)}</small>
+                    </span>
+                </div>
+            `;
+        }).join("")
+        : '<div class="holiday-empty">The holiday list for this year has not been added yet.</div>';
+}
+
+function renderCalendar() {
+    const grid = document.getElementById("calendarGrid");
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+
+    document.getElementById("calendarMonth").textContent =
+        calendarDate.toLocaleString("en-US", {month:"long",year:"numeric"});
+
+    const weekdays = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    let html = weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join("");
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const previousMonthDays = new Date(year, month, 0).getDate();
+
+    for (let cell = 0; cell < 42; cell++) {
+        let day, cellDate, otherMonth = false;
+
+        if (cell < firstDay) {
+            day = previousMonthDays - firstDay + cell + 1;
+            cellDate = new Date(year, month - 1, day);
+            otherMonth = true;
+        } else if (cell >= firstDay + daysInMonth) {
+            day = cell - firstDay - daysInMonth + 1;
+            cellDate = new Date(year, month + 1, day);
+            otherMonth = true;
+        } else {
+            day = cell - firstDay + 1;
+            cellDate = new Date(year, month, day);
+        }
+
+        const key = formatDateKey(cellDate);
+        const holiday = getHolidayForDate(key);
+        const leaves = holiday ? [] : getApprovedLeavesForDate(key);
+        const classes = ["calendar-day", otherMonth ? "other-month" : "",
+            holiday ? "has-holiday" : "",
+            formatDateKey(cellDate) === formatDateKey(selectedCalendarDate) ? "selected" : ""]
+            .filter(Boolean).join(" ");
+
+        const holidayHTML = holiday
+            ? `<span class="calendar-holiday-label" title="${escapeHTML(holiday.type)}">${escapeHTML(holiday.name)}</span>`
+            : "";
+
+        const leaveHTML = leaves.map(app => {
+            const name = getEmployeeNameFromRecord(getApplicationEmployeeID(app));
+            const leaveType = getApplicationType(app) || "Leave";
+            const reason = getApplicationReasonText(app);
+            return `
+                <span class="calendar-leave-event" title="${escapeHTML(name + " • " + leaveType + " • " + reason)}">
+                    <strong>${escapeHTML(name)}</strong>
+                    <small>${escapeHTML(leaveType)}</small>
+                    <small>${escapeHTML(reason)}</small>
+                </span>
+            `;
+        }).join("");
+
+        html += `<div class="${classes}" onclick="selectCalendarDate('${key}')">
+            <span class="day-number">${day}</span>${holidayHTML}${leaveHTML}
+        </div>`;
+    }
+
+    grid.innerHTML = html;
+    renderHolidayList();
+    showCalendarDateDetails(formatDateKey(selectedCalendarDate));
+}
+
+function selectCalendarDate(key) {
+    const date = parseDateLocal(key);
+    if (date) {
+        selectedCalendarDate = date;
+        renderCalendar();
+        showCalendarDateDetails(key);
+    }
+}
+
+function showCalendarDateDetails(key) {
+    const date = parseDateLocal(key);
+    const leaves = getApprovedLeavesForDate(key);
+    const holiday = getHolidayForDate(key);
+
+    document.getElementById("selectedDateTitle").textContent =
+        date ? date.toLocaleDateString("en-US", {month:"long",day:"numeric",year:"numeric"}) : "Selected Date";
+
+    const holidayDetails = holiday
+        ? `<div class="schedule-item"><strong>${escapeHTML(holiday.name)}</strong><span class="schedule-reason">${escapeHTML(holiday.type)}</span></div>`
+        : "";
+
+    const leaveDetails = leaves.map(app => {
+        const name = getEmployeeNameFromRecord(getApplicationEmployeeID(app));
+        const leaveType = getApplicationType(app) || "Leave";
+        const reason = getApplicationReasonText(app);
+        return `<div class="schedule-item">
+            <strong>${escapeHTML(name)}</strong><br>${escapeHTML(leaveType)}
+            <span class="schedule-reason">Reason: ${escapeHTML(reason)}</span>
+            <span class="schedule-reason">${escapeHTML(getApplicationStart(app))} to ${escapeHTML(getApplicationEnd(app))}</span>
+        </div>`;
+    }).join("");
+
+    document.getElementById("selectedDateDetails").innerHTML =
+        holidayDetails + leaveDetails ||
+        '<p>No public holiday or approved leave schedule for this date.</p>';
+}
+
+function changeCalendarMonth(amount) {
+    calendarDate = new Date(
+        calendarDate.getFullYear(),
+        calendarDate.getMonth() + amount,
+        1
+    );
+
+    renderCalendar();
+}
+
+function goToCurrentMonth() {
+    calendarDate = new Date();
+    selectedCalendarDate = new Date();
+    renderCalendar();
+}
+
+/* ==========================================
+   NOTIFICATIONS
+========================================== */
+
+function notificationIsRead(notification) {
+    return notification.read === true ||
+        notification.isRead === true ||
+        String(notification.status || "").toLowerCase() === "read";
+}
+
+function loadEmployeeNotifications() {
+    const all = readStorage(NOTIFICATIONS_KEY, []);
+    const employeeID = currentEmployeeID();
+
+    employeeNotifications = Array.isArray(all) && employeeID
+        ? all.filter(notification =>
+            getNotificationEmployeeID(notification) === employeeID
+        )
+        : [];
+
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const sorted = employeeNotifications.slice().sort((a, b) =>
+        new Date(b.createdAt || b.date || 0) -
+        new Date(a.createdAt || a.date || 0)
+    );
+
+    const unread = sorted.filter(notification =>
+        !notificationIsRead(notification)
+    ).length;
+
+    const count = document.getElementById("notificationCount");
+
+    count.textContent = unread;
+    count.classList.toggle("hidden", unread === 0);
+
+    document.getElementById("notificationList").innerHTML =
+        sorted.length
+            ? sorted.map((notification, index) => {
+                const notificationID = notification.id ?? index;
+
+                const formButton = notificationShowsForm(notification)
+                    ? `
+                        <button type="button" class="notification-file" data-open-form="${escapeHTML(String(notificationID))}">
+                            <span class="notification-file-mark">FORM</span>
+                            <span>
+                                <b>Application for Leave</b>
+                                <small>Civil Service Form No. 6 · Complete</small>
+                            </span>
+                        </button>
+                    `
+                    : "";
+
+                return `
+                    <div class="notification-item ${notificationIsRead(notification) ? "" : "unread"}"
+                        data-notification-id="${escapeHTML(String(notificationID))}">
+                        <strong>${escapeHTML(notification.title || "Leave Application Update")}</strong>
+                        <p>${escapeHTML(notification.message || notification.description || "Your leave application has been updated.")}</p>
+                        <small>${escapeHTML(formatNotificationTime(notification.createdAt || notification.date || ""))}</small>
+                        ${formButton}
+                    </div>
+                `;
+            }).join("")
+            : '<div class="notification-empty">No notifications yet.</div>';
+}
+
+function notificationShowsForm(notification) {
+    const attachment = notification.attachment;
+    if (attachment && (attachment.applicationId || attachment.type === "csc-form-6")) {
+        return true;
+    }
+
+    const text = String(notification.title || "") + " " + String(notification.message || "");
+    return /approved/i.test(text) && Boolean(notification.applicationId);
+}
+
+function notificationApplicationId(notification) {
+    return String(
+        notification.attachment?.applicationId ||
+        notification.applicationId ||
+        ""
+    );
+}
+
+function formatNotificationTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+function toggleNotifications() {
+    document.getElementById("notificationPanel").classList.toggle("show");
+}
+
+function openNotificationForm(notificationId) {
+    const notification = employeeNotifications.find(item =>
+        String(item.id) === String(notificationId)
+    );
+
+    if (!notification) return;
+
+    markNotificationRead(notificationId);
+    document.getElementById("notificationPanel").classList.remove("show");
+    openLeaveForm(notificationApplicationId(notification));
+}
+
+function markNotificationRead(id) {
+    const all = readStorage(NOTIFICATIONS_KEY, []);
+    if (!Array.isArray(all)) return;
+
+    const employeeID = currentEmployeeID();
+
+    const item = all.find(notification =>
+        String(notification.id) === String(id) &&
+        getNotificationEmployeeID(notification) === employeeID
+    );
+
+    if (item) {
+        item.read = true;
+        item.isRead = true;
+        item.status = "Read";
+        saveStorage(NOTIFICATIONS_KEY, all);
+    }
+
+    loadEmployeeNotifications();
+}
+
+function markAllNotificationsRead() {
+    const all = readStorage(NOTIFICATIONS_KEY, []);
+    const employeeID = currentEmployeeID();
+
+    if (!Array.isArray(all) || !employeeID) return;
+
+    all.forEach(notification => {
+        if (getNotificationEmployeeID(notification) === employeeID) {
+            notification.read = true;
+            notification.isRead = true;
+            notification.status = "Read";
+        }
+    });
+
+    saveStorage(NOTIFICATIONS_KEY, all);
+    loadEmployeeNotifications();
+}
+
+document.getElementById("notificationList").addEventListener("click", event => {
+    const fileButton = event.target.closest("[data-open-form]");
+
+    if (fileButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        openNotificationForm(fileButton.getAttribute("data-open-form"));
+        return;
+    }
+
+    const item = event.target.closest("[data-notification-id]");
+
+    if (item) {
+        markNotificationRead(item.getAttribute("data-notification-id"));
+    }
+});
+
+document.addEventListener("click", event => {
+    const wrap = document.querySelector(".notification-wrap");
+
+    if (wrap && !wrap.contains(event.target)) {
+        document.getElementById("notificationPanel").classList.remove("show");
+    }
+});
+
+/* ==========================================
+   PRINT APPLICATION
+========================================== */
+
+function printApplication(applicationID) {
+    const app = loadAllApplications().find(item =>
+        String(item.id) === String(applicationID) &&
+        getApplicationEmployeeID(item) === currentEmployeeID()
+    );
+
+    if (!app || !canPrint(app)) {
+        alert("This application is not yet available for printing.");
+        return;
+    }
+
+    const hr = app.hrProcessing || {};
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        alert("Please allow pop-ups to print your application.");
+        return;
+    }
+
+    const checked = value => value ? "☑" : "☐";
+
+    const formHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="UTF-8">
+    <title>DTI Application for Leave</title>
+    <style>
+    @page{size:A4 portrait;margin:12mm}
+    body{font-family:Arial,sans-serif;color:#111;font-size:10px}
+    h2{text-align:center;font-size:19px;margin:12px 0}
+    .header{text-align:center;line-height:1.4;margin-bottom:8px}
+    .top{display:flex;justify-content:space-between;font-size:9px}
+    table{width:100%;border-collapse:collapse;table-layout:fixed}
+    td,th{border:1px solid #111;padding:5px;vertical-align:top}
+    .section{text-align:center;font-weight:bold;font-size:12px}
+    .signature{text-align:center;margin-top:22px}
+    .signature span{display:inline-block;border-top:1px solid #111;padding-top:3px;min-width:180px}
+    p{margin:5px 0}
+    .footer{text-align:center;font-size:8px;margin-top:12px}
+    </style>
+    </head>
+    <body>
+
+    <div class="top">
+     <span>Civil Service Form No. 6<br>Revised 2020</span>
+     <span>Stamp of Date of Receipt: __________________</span>
+    </div>
+
+    <div class="header">
+     <b>Republic of the Philippines</b><br>
+     <b>DEPARTMENT OF TRADE AND INDUSTRY</b><br>
+     ${escapeHTML(app.office || "DTI - Bohol Provincial Office")}
+    </div>
+
+    <h2>APPLICATION FOR LEAVE</h2>
+
+    <table>
+    <tr>
+     <td><b>1. OFFICE/DEPARTMENT</b><br>${escapeHTML(app.office)}</td>
+     <td colspan="2"><b>2. NAME</b><br>
+      Last: ${escapeHTML(app.lastName || app.last)}<br>
+      First: ${escapeHTML(app.firstName || app.first)}<br>
+      Middle: ${escapeHTML(app.middleName || app.middle)}
+     </td>
+    </tr>
+    <tr>
+     <td><b>3. DATE OF FILING</b><br>${escapeHTML(app.dateFiled)}</td>
+     <td><b>4. POSITION</b><br>${escapeHTML(app.position)}</td>
+     <td><b>5. SALARY</b><br>${escapeHTML(app.salary)}</td>
+    </tr>
+    <tr><td colspan="3" class="section">6. DETAILS OF APPLICATION</td></tr>
+    <tr>
+     <td>
+      <b>6.A TYPE OF LEAVE TO BE AVAILED OF</b>
+      ${[
+        "Vacation Leave","Mandatory / Forced Leave","Sick Leave",
+        "Maternity Leave","Paternity Leave","Special Privilege Leave",
+        "Solo Parent Leave","Study Leave","10-Day VAWC Leave",
+        "Rehabilitation Privilege","Special Leave Benefits for Women",
+        "Special Emergency (Calamity) Leave","Adoption Leave","Wellness Leave"
+      ].map(type => `<p>${checked(app.leaveType === type)} ${type}</p>`).join("")}
+      <p>${checked(app.selectedLeaveType === "Others")} Others: ${escapeHTML(app.otherLeave)}</p>
+     </td>
+     <td colspan="2">
+      <b>6.B DETAILS OF LEAVE</b>
+      <p><i>Vacation/Special Privilege Leave:</i></p>
+      <p>${checked(app.vacationLocation === "Within the Philippines")} Within the Philippines: ${escapeHTML(app.phLocation)}</p>
+      <p>${checked(app.vacationLocation === "Abroad")} Abroad: ${escapeHTML(app.abroadLocation)}</p>
+      <hr>
+      <p><i>Sick Leave:</i></p>
+      <p>${checked(app.sickLocation === "In Hospital")} In Hospital: ${escapeHTML(app.hospitalIllness)}</p>
+      <p>${checked(app.sickLocation === "Out Patient")} Out Patient: ${escapeHTML(app.outpatientIllness)}</p>
+      <hr>
+      <p><i>Special Leave Benefits for Women:</i> ${escapeHTML(app.womenIllness)}</p>
+      <hr>
+      <p><i>Study Leave:</i></p>
+      ${(app.studyPurpose || []).map(value => `<p>☑ ${escapeHTML(value)}</p>`).join("")}
+      <hr>
+      <p><i>Other purpose:</i></p>
+      ${(app.otherPurpose || []).map(value => `<p>☑ ${escapeHTML(value)}</p>`).join("")}
+     </td>
+    </tr>
+    <tr>
+     <td>
+      <b>6.C NUMBER OF WORKING DAYS APPLIED FOR</b>
+      <p>${escapeHTML(app.workingDays || app.days)} working days</p>
+      <p><b>INCLUSIVE DATES</b></p>
+      <p>From: ${escapeHTML(getApplicationStart(app))}</p>
+      <p>To: ${escapeHTML(getApplicationEnd(app))}</p>
+     </td>
+     <td colspan="2">
+      <b>6.D COMMUTATION</b>
+      <p>${checked(app.commutation === "Not Requested")} Not Requested</p>
+      <p>${checked(app.commutation === "Requested")} Requested</p>
+      <div class="signature"><span>Signature of Applicant</span></div>
+     </td>
+    </tr>
+    <tr><td colspan="3" class="section">7. DETAILS OF ACTION ON APPLICATION</td></tr>
+    <tr>
+     <td>
+      <b>7.A CERTIFICATION OF LEAVE CREDITS</b>
+      <p>As of: ${escapeHTML(hr.certificationDate)}</p>
+      <table>
+       <tr><th></th><th>Vacation Leave</th><th>Sick Leave</th></tr>
+       <tr><td>Total Earned</td><td>${escapeHTML(hr.vacationEarned)}</td><td>${escapeHTML(hr.sickEarned)}</td></tr>
+       <tr><td>Less this application</td><td>${escapeHTML(hr.vacationLess)}</td><td>${escapeHTML(hr.sickLess)}</td></tr>
+       <tr><td>Balance</td><td>${escapeHTML(hr.vacationBalance)}</td><td>${escapeHTML(hr.sickBalance)}</td></tr>
+      </table>
+      <div class="signature"><span>${escapeHTML(hr.authorizedOfficer)}<br>(Authorized Officer)</span></div>
+     </td>
+     <td colspan="2">
+      <b>7.B RECOMMENDATION</b>
+      <p>${checked(hr.recommendation === "For approval")} For approval</p>
+      <p>${checked(hr.recommendation === "For disapproval")} For disapproval due to:</p>
+      <p>${escapeHTML(hr.recommendationRemarks)}</p>
+      <div class="signature"><span>${escapeHTML(hr.authorizedOfficer)}<br>(Authorized Officer)</span></div>
+     </td>
+    </tr>
+    <tr>
+     <td>
+      <b>7.C APPROVED FOR:</b>
+      <p>${escapeHTML(hr.approvedWithPay)} days with pay</p>
+      <p>${escapeHTML(hr.approvedWithoutPay)} days without pay</p>
+      <p>${escapeHTML(hr.approvedOthers)} others (Specify)</p>
+      <div class="signature"><span>${escapeHTML(hr.finalApprover)}<br>(Authorized Official)</span></div>
+     </td>
+     <td colspan="2">
+      <b>7.D DISAPPROVED DUE TO:</b>
+      <p>${escapeHTML(hr.disapprovalReason)}</p>
+      <div class="signature"><span>${escapeHTML(hr.finalApprover)}<br>(Authorized Official)</span></div>
+     </td>
+    </tr>
+    </table>
+
+    <div class="footer">
+     Generated from the DTI Employee Leave Monitoring System.
+     Signature spaces are provided for required manual signatures.
+    </div>
+
+    <script>
+    window.onload = function(){window.print();}
+    <\/script>
+
+    </body>
+    </html>
+    `;
+
+    printWindow.document.open();
+    printWindow.document.write(formHTML);
+    printWindow.document.close();
+}
+
+/* ==========================================
+   AUTOMATIC UPDATES FROM ADMIN DASHBOARD
+========================================== */
+
+function refreshPortalData() {
+    checkApplicationStatusChanges();
+
+    const savedID = sessionStorage.getItem(SESSION_EMPLOYEE_KEY);
+
+    if (savedID) {
+        const record = getEmployeeRecords().find(employee =>
+            getEmployeeID(employee) === String(savedID) &&
+            isActiveEmployee(employee)
+        );
+
+        if (record) {
+            matchedEmployee = record;
+            setMatchedEmployee(record);
+        } else {
+            matchedEmployee = null;
+            sessionStorage.removeItem(SESSION_EMPLOYEE_KEY);
+            clearMatchedProfile();
+        }
+    }
+
+    refreshEmployeeApplications();
+    loadEmployeeNotifications();
+
+    if (document.getElementById("calendar").classList.contains("active")) {
+        renderCalendar();
+    }
+    if (document.getElementById("history").classList.contains("active")) {
+        renderEmployeeLeaveHistory();
+    }
+}
+
+window.addEventListener("storage", event => {
+    if (
+        event.key === EMPLOYEES_KEY ||
+        event.key === APPLICATIONS_KEY ||
+        event.key === NOTIFICATIONS_KEY
+    ) {
+        refreshPortalData();
+    }
+});
+
+window.addEventListener("focus", refreshPortalData);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshPortalData();
+});
+
+setInterval(() => {
+    if (!document.hidden) refreshPortalData();
+}, 3000);
+
+/* ==========================================
+   INITIALIZE EMPLOYEE PORTAL
+========================================== */
+
+document.addEventListener("keydown", event => {
+    if (
+        event.key === "Escape" &&
+        document.getElementById("formViewer").classList.contains("show")
+    ) {
+        closeApprovedForm();
+    }
+});
+
+window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-leave-form");
+});
+
+loadTheme();
+restoreEmployeeFromSession();
+const historyNow = new Date();
+document.getElementById("employeeHistoryMonth").value =
+    `${historyNow.getFullYear()}-${String(historyNow.getMonth()+1).padStart(2,"0")}`;
+setDefaultFilingDate();
+loadFontSize();
+
+if (!localStorage.getItem(STATUS_SNAPSHOT_KEY)) {
+    const initialSnapshots = {};
+
+    loadAllApplications().forEach(app => {
+        const appID = getApplicationSnapshotKey(app);
+
+        if (appID) {
+            initialSnapshots[appID] = {
+                employeeID: getApplicationEmployeeID(app),
+                status: getApplicationStatus(app)
+            };
+        }
+    });
+
+    saveStorage(STATUS_SNAPSHOT_KEY, initialSnapshots);
+}
+
+refreshPortalData();
+renderCalendar();
+renderBalances();
+
+window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-leave-form");
+});
+</script>
+</body>
+</html>

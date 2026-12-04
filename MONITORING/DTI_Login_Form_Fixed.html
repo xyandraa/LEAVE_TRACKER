@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTI Leave Monitoring System | Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #eaf3ff, #c5d6ff, #e4eaff);
+    padding: 20px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 390px;
+    min-height: 490px;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 35px 28px;
+    box-shadow: 0 12px 35px rgba(0, 45, 100, 0.18);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.logo h2 {
+    color: #064b8e;
+    font-size: 25px;
+    margin-top: 8px;
+    letter-spacing: 1px;
+}
+
+.logo p {
+    color: #7c8a9b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.login-title {
+    text-align: center;
+    font-size: 26px;
+    color: #171717;
+    margin: 20px 0 24px;
+    font-weight: 700;
+}
+
+/* ROLE SELECTION */
+
+.role-selector {
+    display: flex;
+    background: #f7f9fc;
+    border: 1px solid #e0e6ee;
+    border-radius: 12px;
+    padding: 3px;
+    margin-bottom: 30px;
+}
+
+.role-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 12px 5px;
+    border-radius: 9px;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.role-btn.active {
+    background: linear-gradient(110deg, #064b8e, #0878d8);
+    color: white;
+    box-shadow: 0 3px 8px rgba(0, 86, 166, 0.2);
+}
+
+.role-btn:hover:not(.active) {
+    background: #eaf2fb;
+}
+
+/* INPUT FIELDS */
+
+.input-group {
+    margin-bottom: 17px;
+}
+
+.input-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #0878d8;
+    box-shadow: 0 0 0 3px rgba(8, 120, 216, 0.08);
+}
+
+.input-group input::placeholder {
+    color: #a2a9b1;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 60px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #0878d8;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* FORGOT PASSWORD */
+
+.forgot {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 24px;
+}
+
+.forgot a {
+    text-decoration: none;
+    color: #0878d8;
+    font-size: 12px;
+}
+
+.forgot a:hover {
+    text-decoration: underline;
+}
+
+/* LOGIN BUTTON */
+
+.login-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #064b8e, #0878d8);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: linear-gradient(110deg, #003b70, #0564b8);
+    transform: translateY(-1px);
+}
+
+.login-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 11px;
+    color: #8994a2;
+    line-height: 1.6;
+}
+
+.footer strong {
+    color: #064b8e;
+}
+
+/* MESSAGE */
+
+.message {
+    display: none;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 7px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c03939;
+}
+
+.message.success {
+    display: block;
+    background: #e9f8ef;
+    color: #238653;
+}
+
+@media(max-width: 450px) {
+    .login-container {
+        padding: 30px 22px;
+        min-height: 460px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <h2>DTI</h2>
+        <p>DEPARTMENT OF TRADE AND INDUSTRY</p>
+    </div>
+
+    <h1 class="login-title">Login Form</h1>
+
+    <div class="role-selector">
+
+        <button class="role-btn active"
+                id="adminBtn"
+                type="button"
+                onclick="selectRole('Admin')">
+            ADMIN
+        </button>
+
+        <button class="role-btn"
+                id="employeeBtn"
+                type="button"
+                onclick="selectRole('Employee')">
+            EMPLOYEE
+        </button>
+
+    </div>
+
+    <form id="loginForm">
+
+        <div class="message" id="message"></div>
+
+        <div class="input-group">
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                autocomplete="username"
+                required
+            >
+        </div>
+
+        <div class="input-group password-wrapper">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="button"
+                    class="toggle-password"
+                    onclick="togglePassword()">
+                SHOW
+            </button>
+
+        </div>
+
+        <div class="forgot">
+            <a href="#" onclick="forgotPassword(event)">
+                Forgot password?
+            </a>
+        </div>
+
+        <button type="submit"
+                class="login-btn"
+                id="loginButton">
+            Login
+        </button>
+
+    </form>
+
+    <div class="footer">
+        Authorized personnel only.<br>
+        <strong>DTI Bohol Provincial Office</strong><br>
+        Leave Monitoring System
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* Shared storage keys used by the supplied DTI dashboards */
+const ACCOUNTS_KEY = "dti_accounts";
+const EMPLOYEES_KEY = "dti_employees";
+const SESSION_KEY = "dti_current_user";
+const EMPLOYEE_SESSION_KEY = "dti_employee_portal_employee_id";
+
+/* Exact dashboard filenames supplied with this login page */
+const ADMIN_DASHBOARD = "DTI_Admin_Leave_Tracker_Calendar_Holidays_Updated%20(1)(1).html";
+const EMPLOYEE_DASHBOARD = "DTI_Employee_Leave_Portal_Calendar_Holidays_Updated(3).html";
+
+let selectedRole = "Admin";
+
+function $(id) {
+    return document.getElementById(id);
+}
+
+function selectRole(role) {
+    selectedRole = role;
+    $("adminBtn").classList.toggle("active", role === "Admin");
+    $("employeeBtn").classList.toggle("active", role === "Employee");
+    showMessage("", "");
+}
+
+function showMessage(message, type) {
+    const element = $("message");
+    element.textContent = message;
+    element.className = "message";
+    if (message) element.classList.add(type);
+}
+
+function togglePassword() {
+    const password = $("password");
+    const button = document.querySelector(".toggle-password");
+    const showing = password.type === "password";
+    password.type = showing ? "text" : "password";
+    button.textContent = showing ? "HIDE" : "SHOW";
+}
+
+function readArray(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        console.error("Unable to read " + key, error);
+        return [];
+    }
+}
+
+function normalize(value) {
+    return String(value ?? "").trim().toLowerCase();
+}
+
+/* Match the default administrator created by the Admin dashboard. */
+function getAccounts() {
+    const accounts = readArray(ACCOUNTS_KEY);
+    const hasDefaultAdmin = accounts.some(user =>
+        normalize(user.username) === "admin" &&
+        normalize(user.role) === "admin"
+    );
+
+    if (!hasDefaultAdmin) {
+        accounts.unshift({
+            employeeId: "ADMIN",
+            name: "HR Administrator",
+            email: "admin@dti.gov.ph",
+            username: "admin",
+            password: "admin123",
+            role: "Admin",
+            status: "Active"
+        });
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+    return accounts;
+}
+
+function saveSession(user) {
+    const sessionData = JSON.stringify(user);
+
+    /* Admin dashboard reads these sessionStorage entries. */
+    sessionStorage.setItem("loggedInUser", sessionData);
+    sessionStorage.setItem("currentUser", sessionData);
+
+    /* Keep the common session copy for compatibility with the login page. */
+    localStorage.setItem(SESSION_KEY, sessionData);
+}
+
+function clearOldEmployeeSession() {
+    sessionStorage.removeItem(EMPLOYEE_SESSION_KEY);
+}
+
+$("loginForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const email = $("email").value.trim().toLowerCase();
+    const password = $("password").value;
+    const loginButton = $("loginButton");
+
+    showMessage("", "");
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+
+    try {
+        const accounts = getAccounts();
+
+        const account = accounts.find(user =>
+            normalize(user.email) === email
+        );
+
+        if (!account) {
+            throw new Error("Account not found. Please check your email address.");
+        }
+
+        if (String(account.password ?? "") !== password) {
+            throw new Error("Incorrect password. Please try again.");
+        }
+
+        const accountRole = normalize(account.role);
+        if (accountRole !== "admin" && accountRole !== "employee") {
+            throw new Error("This account has an invalid role. Please contact the Administrator.");
+        }
+
+        if (accountRole !== normalize(selectedRole)) {
+            throw new Error("Your account does not match the selected role.");
+        }
+
+        if (normalize(account.status || "Active") !== "active") {
+            throw new Error("Your account is inactive. Please contact the Administrator.");
+        }
+
+        const employeeId = String(
+            account.employeeId ?? account.employeeID ?? account.employee_id ?? account.id ?? ""
+        ).trim();
+
+        if (accountRole === "employee") {
+            if (!employeeId) {
+                throw new Error("This employee account has no linked Employee ID. Please contact the Administrator.");
+            }
+
+            const employees = readArray(EMPLOYEES_KEY);
+            const employee = employees.find(record => {
+                const id = String(
+                    record.id ?? record.employeeId ?? record.employeeID ?? record.employee_id ?? ""
+                ).trim();
+                const status = normalize(record.status || "Active");
+                return id === employeeId &&
+                    !["inactive", "disabled", "terminated"].includes(status);
+            });
+
+            if (!employee) {
+                throw new Error("No active employee record is linked to this account. Please contact the Administrator.");
+            }
+        }
+
+        const loggedInUser = {
+            id: employeeId,
+            employeeId: employeeId,
+            employeeID: employeeId,
+            name: account.name || account.fullName || account.username || account.email || "User",
+            email: account.email || "",
+            username: account.username || "",
+            role: accountRole,
+            loginTime: new Date().toISOString()
+        };
+
+        clearOldEmployeeSession();
+        saveSession(loggedInUser);
+
+        if (accountRole === "employee") {
+            /*
+             * The employee portal uses this exact key to load the signed-in
+             * employee's own profile and records.
+             */
+            sessionStorage.setItem(EMPLOYEE_SESSION_KEY, employeeId);
+        }
+
+        showMessage("Login successful! Redirecting...", "success");
+        loginButton.textContent = "Redirecting...";
+
+        const destination = accountRole === "admin"
+            ? ADMIN_DASHBOARD
+            : EMPLOYEE_DASHBOARD;
+
+        window.location.replace(destination);
+
+    } catch (error) {
+        showMessage(error.message || "Unable to log in.", "error");
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+    }
+});
+
+function forgotPassword(event) {
+    event.preventDefault();
+    alert("Please contact the HR Administrator to request a password reset.");
+}
+</script>
+
+</body>
+</html>
